@@ -2,6 +2,9 @@
 
 A lightweight, non-invasive, high-precision Windows System Tray dashboard for real-time telemetry extraction, operational state classification, and sensor monitoring for the **Creality SparkX i7** (and compatible Creality OS / Klipper / Moonraker-based 3D printers).
 
+<img width="507" height="539" alt="image" src="https://github.com/user-attachments/assets/2f1e2d7e-d971-4b67-b6bd-918c6630ff87" />
+
+
 ---
 
 ## 1. Abstract & Executive Overview
