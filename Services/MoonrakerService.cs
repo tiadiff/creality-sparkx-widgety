@@ -1,5 +1,7 @@
 using System.IO;
+using System.Net;
 using System.Net.Http;
+using System.Net.Sockets;
 using System.Text.Json;
 using CrealitySparkXWidget.Models;
 
@@ -8,9 +10,13 @@ namespace CrealitySparkXWidget.Services;
 public class MoonrakerService : IPrinterService
 {
     private static readonly HttpClient _httpClient = new() { Timeout = TimeSpan.FromSeconds(5) };
+    private static readonly HttpClient _discoveryClient = new() { Timeout = TimeSpan.FromMilliseconds(1500) };
+    private static readonly string[] KnownSubnetPrefixes = ["192.168.78"];
+    private readonly SettingsService _settingsService = new();
     private CancellationTokenSource? _cts;
     private readonly PrinterTelemetry _telemetry = new();
     private AppSettings? _settings;
+    private DateTime _lastDiscoveryAttemptUtc = DateTime.MinValue;
 
     private string _cachedFilename = string.Empty;
     private double _cachedObjectHeight = 0.0;
@@ -69,6 +75,7 @@ public class MoonrakerService : IPrinterService
 
         string queryString = string.Join("&", objectQueries.Select(Uri.EscapeDataString));
         string fullQueryUrl = $"{baseUrl}/printer/objects/query?{queryString}";
+        int consecutiveFailures = 0;
 
         while (!token.IsCancellationRequested)
         {
@@ -79,6 +86,7 @@ public class MoonrakerService : IPrinterService
 
                 if (response.IsSuccessStatusCode)
                 {
+                    consecutiveFailures = 0;
                     var json = await response.Content.ReadAsStringAsync(token);
                     await ParseMoonrakerJsonAsync(json, baseUrl, token);
 
@@ -95,6 +103,7 @@ public class MoonrakerService : IPrinterService
                 }
                 else
                 {
+                    consecutiveFailures++;
                     SetDisconnected("Risposta HTTP non valida");
                 }
             }
@@ -104,7 +113,31 @@ public class MoonrakerService : IPrinterService
             }
             catch (Exception ex)
             {
+                consecutiveFailures++;
                 SetDisconnected($"Errore connessione: {ex.Message}");
+
+                if (consecutiveFailures >= 1 && (DateTime.UtcNow - _lastDiscoveryAttemptUtc) >= TimeSpan.FromSeconds(15))
+                {
+                    _lastDiscoveryAttemptUtc = DateTime.UtcNow;
+                    StatusChanged?.Invoke("Ricerca automatica IP stampante in corso...");
+                    string? discoveredIp = await DiscoverPrinterIpAsync(port, host, token);
+                    if (!string.IsNullOrWhiteSpace(discoveredIp))
+                    {
+                        host = discoveredIp;
+                        baseUrl = $"http://{host}:{port}";
+                        fullQueryUrl = $"{baseUrl}/printer/objects/query?{queryString}";
+                        consecutiveFailures = 0;
+
+                        if (_settings != null && _settings.PrinterHost != discoveredIp)
+                        {
+                            _settings.PrinterHost = discoveredIp;
+                            _settingsService.Save(_settings);
+                        }
+
+                        StatusChanged?.Invoke($"Stampante trovata: {host}:{port}");
+                        continue;
+                    }
+                }
             }
 
             var delaySec = _settings?.RefreshIntervalSeconds ?? 2;
@@ -818,6 +851,135 @@ public class MoonrakerService : IPrinterService
             }
         }
         catch { }
+    }
+
+    private static async Task<string?> DiscoverPrinterIpAsync(int port, string currentHost, CancellationToken token)
+    {
+        var prefixes = new List<string>();
+        AddSubnetPrefix(prefixes, currentHost);
+        foreach (var known in KnownSubnetPrefixes)
+        {
+            if (!prefixes.Contains(known))
+                prefixes.Add(known);
+        }
+        AddSubnetPrefix(prefixes, GetLocalIpv4Address());
+
+        foreach (var prefix in prefixes)
+        {
+            if (token.IsCancellationRequested)
+                return null;
+
+            string? found = await ScanSubnetForMoonrakerAsync(prefix, port, currentHost, token);
+            if (!string.IsNullOrWhiteSpace(found))
+                return found;
+        }
+
+        return null;
+    }
+
+    private static void AddSubnetPrefix(List<string> prefixes, string? ip)
+    {
+        if (string.IsNullOrWhiteSpace(ip))
+            return;
+        if (!IPAddress.TryParse(ip, out var parsed) || parsed.AddressFamily != AddressFamily.InterNetwork)
+            return;
+        if (IPAddress.IsLoopback(parsed))
+            return;
+
+        var parts = ip.Split('.');
+        if (parts.Length == 4)
+        {
+            var prefix = $"{parts[0]}.{parts[1]}.{parts[2]}";
+            if (!prefixes.Contains(prefix))
+                prefixes.Add(prefix);
+        }
+    }
+
+    private static string? GetLocalIpv4Address()
+    {
+        try
+        {
+            using var socket = new Socket(AddressFamily.InterNetwork, SocketType.Dgram, 0);
+            socket.Connect("8.8.8.8", 80);
+            return (socket.LocalEndPoint as IPEndPoint)?.Address.ToString();
+        }
+        catch
+        {
+            return null;
+        }
+    }
+
+    private static async Task<string?> ScanSubnetForMoonrakerAsync(string prefix, int port, string excludeHost, CancellationToken token)
+    {
+        using var scanCts = CancellationTokenSource.CreateLinkedTokenSource(token);
+        using var semaphore = new SemaphoreSlim(24);
+        string? foundIp = null;
+
+        var tasks = new List<Task>(254);
+        for (int i = 1; i <= 254; i++)
+        {
+            string candidateIp = $"{prefix}.{i}";
+            if (candidateIp == excludeHost)
+                continue;
+
+            tasks.Add(Task.Run(async () =>
+            {
+                bool acquired = false;
+                try
+                {
+                    await semaphore.WaitAsync(scanCts.Token);
+                    acquired = true;
+                    if (await IsMoonrakerHostAsync(candidateIp, port, scanCts.Token))
+                    {
+                        if (Interlocked.CompareExchange(ref foundIp, candidateIp, null) == null)
+                        {
+                            scanCts.Cancel();
+                        }
+                    }
+                }
+                catch (OperationCanceledException)
+                {
+                }
+                finally
+                {
+                    if (acquired)
+                        semaphore.Release();
+                }
+            }, CancellationToken.None));
+        }
+
+        await Task.WhenAll(tasks);
+        return foundIp;
+    }
+
+    private static async Task<bool> IsMoonrakerHostAsync(string ip, int port, CancellationToken token)
+    {
+        try
+        {
+            using var tcpClient = new TcpClient();
+            using var timeoutCts = CancellationTokenSource.CreateLinkedTokenSource(token);
+            timeoutCts.CancelAfter(1500);
+            await tcpClient.ConnectAsync(ip, port, timeoutCts.Token);
+        }
+        catch
+        {
+            return false;
+        }
+
+        try
+        {
+            using var resp = await _discoveryClient.GetAsync($"http://{ip}:{port}/server/info", token);
+            if (!resp.IsSuccessStatusCode)
+                return false;
+
+            var json = await resp.Content.ReadAsStringAsync(token);
+            using var doc = JsonDocument.Parse(json);
+            return doc.RootElement.TryGetProperty("result", out _);
+        }
+        catch
+        {
+            return false;
+        }
     }
 
     public Task DisconnectAsync()
