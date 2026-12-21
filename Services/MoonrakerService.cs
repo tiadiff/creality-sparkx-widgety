@@ -560,17 +560,23 @@ public class MoonrakerService : IPrinterService
         var msgLower = (slicerMessage ?? string.Empty).ToLowerInvariant();
         var objLower = (currentObject ?? string.Empty).ToLowerInvariant();
 
-        // 1. Paused: ONLY if print_stats.state is actually "paused"
+        // Strict palette: monochrome grays/white + single emerald accent (#10B981)
+        const string accent = "#10B981";
+        const string bright = "#E4E4E7";
+        const string muted = "#A1A1AA";
+        const string dim = "#71717A";
+
+        // 1. Paused
         if (printStatsState == "paused")
         {
             _telemetry.Status = PrinterStatusEnum.Paused;
-            _telemetry.StatusText = "In Pausa";
-            _telemetry.DetailedActivityTitle = "In Pausa";
-            _telemetry.DetailedActivityIcon = "⏸️";
-            _telemetry.DetailedActivityColor = "#F59E0B";
+            _telemetry.StatusText = "In pausa";
+            _telemetry.DetailedActivityTitle = "In pausa";
+            _telemetry.DetailedActivityIcon = "";
+            _telemetry.DetailedActivityColor = bright;
             _telemetry.DetailedActivityDescription = toolheadX >= 265
-                ? "Testina parcheggiata fuori piatto nello scivolo di scarico"
-                : "Stampa momentaneamente sospesa";
+                ? "Testina parcheggiata sullo scivolo di scarico"
+                : "Stampa sospesa dall'utente";
             return;
         }
 
@@ -579,10 +585,10 @@ public class MoonrakerService : IPrinterService
         {
             _telemetry.Status = PrinterStatusEnum.Completed;
             _telemetry.StatusText = "Completata";
-            _telemetry.DetailedActivityTitle = "Stampa Ultimata";
-            _telemetry.DetailedActivityIcon = "✅";
-            _telemetry.DetailedActivityColor = "#10B981";
-            _telemetry.DetailedActivityDescription = "Pezzo stampato con successo. Piatto pronto per la rimozione";
+            _telemetry.DetailedActivityTitle = "Stampa completata";
+            _telemetry.DetailedActivityIcon = "";
+            _telemetry.DetailedActivityColor = accent;
+            _telemetry.DetailedActivityDescription = "Piatto pronto per la rimozione";
             _telemetry.TimeRemainingSeconds = 0;
             return;
         }
@@ -592,10 +598,10 @@ public class MoonrakerService : IPrinterService
         {
             _telemetry.Status = PrinterStatusEnum.Idle;
             _telemetry.StatusText = "Annullata";
-            _telemetry.DetailedActivityTitle = "Stampa Annullata";
-            _telemetry.DetailedActivityIcon = "⏹️";
-            _telemetry.DetailedActivityColor = "#94A3B8";
-            _telemetry.DetailedActivityDescription = "Il lavoro è stato interrotto dall'utente";
+            _telemetry.DetailedActivityTitle = "Stampa annullata";
+            _telemetry.DetailedActivityIcon = "";
+            _telemetry.DetailedActivityColor = dim;
+            _telemetry.DetailedActivityDescription = "Lavoro interrotto prima del termine";
             return;
         }
 
@@ -604,10 +610,10 @@ public class MoonrakerService : IPrinterService
         {
             _telemetry.Status = PrinterStatusEnum.Printing;
             _telemetry.StatusText = "Riscaldamento";
-            _telemetry.DetailedActivityTitle = "Riscaldamento Piatto";
-            _telemetry.DetailedActivityIcon = "♨️";
-            _telemetry.DetailedActivityColor = "#F97316";
-            _telemetry.DetailedActivityDescription = $"Raggiungimento temperatura: {_telemetry.BedTemperature:F0} / {_telemetry.TargetBedTemperature:F0} °C";
+            _telemetry.DetailedActivityTitle = "Riscaldamento piatto";
+            _telemetry.DetailedActivityIcon = "";
+            _telemetry.DetailedActivityColor = bright;
+            _telemetry.DetailedActivityDescription = $"{_telemetry.BedTemperature:F0} di {_telemetry.TargetBedTemperature:F0} °C";
             return;
         }
 
@@ -615,10 +621,10 @@ public class MoonrakerService : IPrinterService
         {
             _telemetry.Status = PrinterStatusEnum.Printing;
             _telemetry.StatusText = "Riscaldamento";
-            _telemetry.DetailedActivityTitle = "Riscaldamento Ugello";
-            _telemetry.DetailedActivityIcon = "🔥";
-            _telemetry.DetailedActivityColor = "#EF4444";
-            _telemetry.DetailedActivityDescription = $"Raggiungimento temperatura: {_telemetry.NozzleTemperature:F0} / {_telemetry.TargetNozzleTemperature:F0} °C";
+            _telemetry.DetailedActivityTitle = "Riscaldamento ugello";
+            _telemetry.DetailedActivityIcon = "";
+            _telemetry.DetailedActivityColor = bright;
+            _telemetry.DetailedActivityDescription = $"{_telemetry.NozzleTemperature:F0} di {_telemetry.TargetNozzleTemperature:F0} °C";
             return;
         }
 
@@ -628,9 +634,9 @@ public class MoonrakerService : IPrinterService
             _telemetry.Status = PrinterStatusEnum.Idle;
             _telemetry.StatusText = "Raffreddamento";
             _telemetry.DetailedActivityTitle = "Raffreddamento";
-            _telemetry.DetailedActivityIcon = "❄️";
-            _telemetry.DetailedActivityColor = "#38BDF8";
-            _telemetry.DetailedActivityDescription = $"Raffreddamento componenti in corso (Ugello: {_telemetry.NozzleTemperature:F0} °C)";
+            _telemetry.DetailedActivityIcon = "";
+            _telemetry.DetailedActivityColor = muted;
+            _telemetry.DetailedActivityDescription = $"Ugello a {_telemetry.NozzleTemperature:F0} °C";
             return;
         }
 
@@ -639,10 +645,10 @@ public class MoonrakerService : IPrinterService
         {
             _telemetry.Status = PrinterStatusEnum.Printing;
             _telemetry.StatusText = "Calibrazione";
-            _telemetry.DetailedActivityTitle = "Calibrazione & Livellamento";
-            _telemetry.DetailedActivityIcon = "📐";
-            _telemetry.DetailedActivityColor = "#8B5CF6";
-            _telemetry.DetailedActivityDescription = "Sondaggio piatto e calibrazione assi della stampante";
+            _telemetry.DetailedActivityTitle = "Calibrazione";
+            _telemetry.DetailedActivityIcon = "";
+            _telemetry.DetailedActivityColor = bright;
+            _telemetry.DetailedActivityDescription = "Livellamento piatto e assi";
             return;
         }
 
@@ -650,63 +656,63 @@ public class MoonrakerService : IPrinterService
         if (cutState != 0 || msgLower.Contains("cut") || msgLower.Contains("taglio"))
         {
             _telemetry.Status = PrinterStatusEnum.Printing;
-            _telemetry.StatusText = "Taglio Filo";
-            _telemetry.DetailedActivityTitle = "Taglio Filamento";
-            _telemetry.DetailedActivityIcon = "✂️";
-            _telemetry.DetailedActivityColor = "#EC4899";
-            _telemetry.DetailedActivityDescription = "Lama di taglio attiva per cambio bobina CFS";
+            _telemetry.StatusText = "Taglio filo";
+            _telemetry.DetailedActivityTitle = "Taglio filamento";
+            _telemetry.DetailedActivityIcon = "";
+            _telemetry.DetailedActivityColor = bright;
+            _telemetry.DetailedActivityDescription = "Preparazione cambio bobina CFS";
             return;
         }
 
-        // 8. Purge / Wipe / Flush (Spurgo)
+        // 8. Purge / Wipe / Flush
         if ((toolheadX >= 265 && (liveExtruderVelocity > 0.05 || msgLower.Contains("flush") || msgLower.Contains("purge") || msgLower.Contains("spurgo"))) ||
             msgLower.Contains("wipe") || msgLower.Contains("pulizia ugello"))
         {
             _telemetry.Status = PrinterStatusEnum.Printing;
             _telemetry.StatusText = "Spurgo";
-            _telemetry.DetailedActivityTitle = "Spurgo & Pulizia Ugello";
-            _telemetry.DetailedActivityIcon = "🔄";
-            _telemetry.DetailedActivityColor = "#06B6D4";
-            _telemetry.DetailedActivityDescription = "Estrusione di spurgo e scarico materiale nello scivolo";
+            _telemetry.DetailedActivityTitle = "Spurgo ugello";
+            _telemetry.DetailedActivityIcon = "";
+            _telemetry.DetailedActivityColor = muted;
+            _telemetry.DetailedActivityDescription = "Pulizia e scarico materiale";
             return;
         }
 
-        // 9. CFS Filament Load / Unload (Cambio colore)
+        // 9. CFS Filament Load / Unload
         if (boxState == "loading" || boxState == "unloading" || msgLower.Contains("load") || msgLower.Contains("unload") || msgLower.Contains("cambio filamento"))
         {
             _telemetry.Status = PrinterStatusEnum.Printing;
             _telemetry.StatusText = "Cambio CFS";
-            _telemetry.DetailedActivityTitle = "Cambio Filamento (CFS)";
-            _telemetry.DetailedActivityIcon = "🎨";
-            _telemetry.DetailedActivityColor = "#A855F7";
-            _telemetry.DetailedActivityDescription = "Alimentazione e inserimento nuovo colore nel condotto";
+            _telemetry.DetailedActivityTitle = "Cambio filamento";
+            _telemetry.DetailedActivityIcon = "";
+            _telemetry.DetailedActivityColor = bright;
+            _telemetry.DetailedActivityDescription = "Alimentazione bobina CFS";
             return;
         }
 
-        // 10. Prime Tower (Torre di spurgo multi-colore)
+        // 10. Prime Tower
         bool isNearWipeTower = _cachedWipeTowerPosY > 0 && Math.Abs(toolheadY - _cachedWipeTowerPosY) < 22 && toolheadX > 180 && liveExtruderVelocity > 0.05;
         if (objLower.Contains("tower") || objLower.Contains("wipe") || objLower.Contains("prime") ||
             msgLower.Contains("prime tower") || msgLower.Contains("wipe tower") || msgLower.Contains("torre") ||
             isNearWipeTower)
         {
             _telemetry.Status = PrinterStatusEnum.Printing;
-            _telemetry.StatusText = "Prime Tower";
-            _telemetry.DetailedActivityTitle = "Torre di Spurgo (Prime Tower)";
-            _telemetry.DetailedActivityIcon = "🗼";
-            _telemetry.DetailedActivityColor = "#8B5CF6";
-            _telemetry.DetailedActivityDescription = "Stampa torre di compensazione e transizione colore";
+            _telemetry.StatusText = "Torre spurgo";
+            _telemetry.DetailedActivityTitle = "Torre di spurgo";
+            _telemetry.DetailedActivityIcon = "";
+            _telemetry.DetailedActivityColor = muted;
+            _telemetry.DetailedActivityDescription = "Transizione colore multicolore";
             return;
         }
 
-        // 11. Supports (Supporti)
+        // 11. Supports
         if (objLower.Contains("support") || msgLower.Contains("support") || msgLower.Contains("supporti"))
         {
             _telemetry.Status = PrinterStatusEnum.Printing;
             _telemetry.StatusText = "Supporti";
-            _telemetry.DetailedActivityTitle = "Stampa Supporti";
-            _telemetry.DetailedActivityIcon = "🧱";
-            _telemetry.DetailedActivityColor = "#0284C7";
-            _telemetry.DetailedActivityDescription = "Costruzione strutture di supporto per parti a sbalzo";
+            _telemetry.DetailedActivityTitle = "Supporti";
+            _telemetry.DetailedActivityIcon = "";
+            _telemetry.DetailedActivityColor = accent;
+            _telemetry.DetailedActivityDescription = $"Strutture di sostegno · {_telemetry.PrintSpeedMmPerSec} mm/s";
             return;
         }
 
@@ -714,11 +720,11 @@ public class MoonrakerService : IPrinterService
         if (_telemetry.CurrentLayer == 1 && printStatsState == "printing" && liveExtruderVelocity > 0.05)
         {
             _telemetry.Status = PrinterStatusEnum.Printing;
-            _telemetry.StatusText = "Primo Layer";
-            _telemetry.DetailedActivityTitle = "Primo Strato (Layer 1)";
-            _telemetry.DetailedActivityIcon = "🏁";
-            _telemetry.DetailedActivityColor = "#10B981";
-            _telemetry.DetailedActivityDescription = "Stampa primo strato ad alta aderenza sul piatto";
+            _telemetry.StatusText = "Primo layer";
+            _telemetry.DetailedActivityTitle = "Primo layer";
+            _telemetry.DetailedActivityIcon = "";
+            _telemetry.DetailedActivityColor = accent;
+            _telemetry.DetailedActivityDescription = "Adesione iniziale sul piatto";
             return;
         }
 
@@ -727,32 +733,32 @@ public class MoonrakerService : IPrinterService
         {
             _telemetry.Status = PrinterStatusEnum.Printing;
             _telemetry.StatusText = "Riempimento";
-            _telemetry.DetailedActivityTitle = "Riempimento (Infill)";
-            _telemetry.DetailedActivityIcon = "🧵";
-            _telemetry.DetailedActivityColor = "#10B981";
-            _telemetry.DetailedActivityDescription = $"Estrusione reticolo interno ({_telemetry.PrintSpeedMmPerSec} mm/s)";
+            _telemetry.DetailedActivityTitle = "Riempimento";
+            _telemetry.DetailedActivityIcon = "";
+            _telemetry.DetailedActivityColor = accent;
+            _telemetry.DetailedActivityDescription = $"Reticolo interno · {_telemetry.PrintSpeedMmPerSec} mm/s";
             return;
         }
 
         if (msgLower.Contains("outer wall") || msgLower.Contains("parete esterna"))
         {
             _telemetry.Status = PrinterStatusEnum.Printing;
-            _telemetry.StatusText = "Parete Esterna";
-            _telemetry.DetailedActivityTitle = "Parete Esterna (Outer Wall)";
-            _telemetry.DetailedActivityIcon = "🧵";
-            _telemetry.DetailedActivityColor = "#10B981";
-            _telemetry.DetailedActivityDescription = $"Stampa perimetro esterno ad alta precisione ({_telemetry.PrintSpeedMmPerSec} mm/s)";
+            _telemetry.StatusText = "Parete esterna";
+            _telemetry.DetailedActivityTitle = "Parete esterna";
+            _telemetry.DetailedActivityIcon = "";
+            _telemetry.DetailedActivityColor = accent;
+            _telemetry.DetailedActivityDescription = $"Perimetro esterno · {_telemetry.PrintSpeedMmPerSec} mm/s";
             return;
         }
 
         if (msgLower.Contains("inner wall") || msgLower.Contains("parete interna"))
         {
             _telemetry.Status = PrinterStatusEnum.Printing;
-            _telemetry.StatusText = "Parete Interna";
-            _telemetry.DetailedActivityTitle = "Parete Interna (Inner Wall)";
-            _telemetry.DetailedActivityIcon = "🧵";
-            _telemetry.DetailedActivityColor = "#10B981";
-            _telemetry.DetailedActivityDescription = $"Stampa perimetri interni ({_telemetry.PrintSpeedMmPerSec} mm/s)";
+            _telemetry.StatusText = "Parete interna";
+            _telemetry.DetailedActivityTitle = "Parete interna";
+            _telemetry.DetailedActivityIcon = "";
+            _telemetry.DetailedActivityColor = accent;
+            _telemetry.DetailedActivityDescription = $"Perimetri interni · {_telemetry.PrintSpeedMmPerSec} mm/s";
             return;
         }
 
@@ -760,21 +766,21 @@ public class MoonrakerService : IPrinterService
         {
             _telemetry.Status = PrinterStatusEnum.Printing;
             _telemetry.StatusText = "Ponte";
-            _telemetry.DetailedActivityTitle = "Ponte Sospeso (Bridge)";
-            _telemetry.DetailedActivityIcon = "🌉";
-            _telemetry.DetailedActivityColor = "#F59E0B";
-            _telemetry.DetailedActivityDescription = $"Estrusione filamento sospeso nel vuoto ({_telemetry.PrintSpeedMmPerSec} mm/s)";
+            _telemetry.DetailedActivityTitle = "Ponte";
+            _telemetry.DetailedActivityIcon = "";
+            _telemetry.DetailedActivityColor = bright;
+            _telemetry.DetailedActivityDescription = $"Tratto sospeso · {_telemetry.PrintSpeedMmPerSec} mm/s";
             return;
         }
 
         if (msgLower.Contains("top") || msgLower.Contains("solid"))
         {
             _telemetry.Status = PrinterStatusEnum.Printing;
-            _telemetry.StatusText = "Superficie Top";
-            _telemetry.DetailedActivityTitle = "Superficie Superiore (Top)";
-            _telemetry.DetailedActivityIcon = "🧵";
-            _telemetry.DetailedActivityColor = "#10B981";
-            _telemetry.DetailedActivityDescription = $"Stampa strati superiori pieni di finitura ({_telemetry.PrintSpeedMmPerSec} mm/s)";
+            _telemetry.StatusText = "Superficie";
+            _telemetry.DetailedActivityTitle = "Superficie top";
+            _telemetry.DetailedActivityIcon = "";
+            _telemetry.DetailedActivityColor = accent;
+            _telemetry.DetailedActivityDescription = $"Finitura superiore · {_telemetry.PrintSpeedMmPerSec} mm/s";
             return;
         }
 
@@ -785,37 +791,37 @@ public class MoonrakerService : IPrinterService
             if (liveExtruderVelocity > 0.05)
             {
                 _telemetry.StatusText = "Estrusione";
-                _telemetry.DetailedActivityTitle = "In Estrusione (Stampa)";
-                _telemetry.DetailedActivityIcon = "🧵";
-                _telemetry.DetailedActivityColor = "#00D26A";
-                _telemetry.DetailedActivityDescription = $"Deposizione filamento attiva a {_telemetry.PrintSpeedMmPerSec} mm/s";
+                _telemetry.DetailedActivityTitle = "Estrusione";
+                _telemetry.DetailedActivityIcon = "";
+                _telemetry.DetailedActivityColor = accent;
+                _telemetry.DetailedActivityDescription = $"Deposizione attiva · {_telemetry.PrintSpeedMmPerSec} mm/s";
             }
             else if (liveExtruderVelocity <= 0 && liveVelocity > 15)
             {
                 _telemetry.StatusText = "Spostamento";
-                _telemetry.DetailedActivityTitle = "Spostamento Rapido (Travel)";
-                _telemetry.DetailedActivityIcon = "💨";
-                _telemetry.DetailedActivityColor = "#64748B";
-                _telemetry.DetailedActivityDescription = $"Traslazione rapida testina a {_telemetry.PrintSpeedMmPerSec} mm/s";
+                _telemetry.DetailedActivityTitle = "Spostamento";
+                _telemetry.DetailedActivityIcon = "";
+                _telemetry.DetailedActivityColor = muted;
+                _telemetry.DetailedActivityDescription = $"Movimento rapido senza estrusione · {_telemetry.PrintSpeedMmPerSec} mm/s";
             }
             else
             {
-                _telemetry.StatusText = "In Stampa";
-                _telemetry.DetailedActivityTitle = "In Stampa";
-                _telemetry.DetailedActivityIcon = "⚡";
-                _telemetry.DetailedActivityColor = "#00D26A";
-                _telemetry.DetailedActivityDescription = $"Lavoro in esecuzione (Layer {_telemetry.CurrentLayer}/{_telemetry.TotalLayers})";
+                _telemetry.StatusText = "In stampa";
+                _telemetry.DetailedActivityTitle = "In stampa";
+                _telemetry.DetailedActivityIcon = "";
+                _telemetry.DetailedActivityColor = accent;
+                _telemetry.DetailedActivityDescription = $"Layer {_telemetry.CurrentLayer} di {_telemetry.TotalLayers}";
             }
             return;
         }
 
         // 15. Default Idle
         _telemetry.Status = PrinterStatusEnum.Idle;
-        _telemetry.StatusText = "Pronta / Inattiva";
-        _telemetry.DetailedActivityTitle = "Inattiva (Idle)";
-        _telemetry.DetailedActivityIcon = "💤";
-        _telemetry.DetailedActivityColor = "#64748B";
-        _telemetry.DetailedActivityDescription = "Stampante pronta per un nuovo lavoro di stampa";
+        _telemetry.StatusText = "Pronta";
+        _telemetry.DetailedActivityTitle = "Pronta";
+        _telemetry.DetailedActivityIcon = "";
+        _telemetry.DetailedActivityColor = muted;
+        _telemetry.DetailedActivityDescription = "Nessuna stampa attiva";
     }
 
     private static string CleanCrealityColorHex(string raw)

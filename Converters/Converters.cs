@@ -78,7 +78,7 @@ public class BoolToActiveBorderBrushConverter : IValueConverter
 {
     private static readonly BrushConverter _converter = new();
     private static readonly MediaBrush _activeBrush = (MediaBrush)_converter.ConvertFromString("#10B981")!;
-    private static readonly MediaBrush _inactiveBrush = (MediaBrush)_converter.ConvertFromString("#2A2C33")!;
+    private static readonly MediaBrush _inactiveBrush = (MediaBrush)_converter.ConvertFromString("#232328")!;
 
     public object Convert(object value, Type targetType, object parameter, CultureInfo culture)
     {
@@ -108,7 +108,7 @@ public class BoolToActiveForegroundConverter : IValueConverter
 {
     private static readonly BrushConverter _converter = new();
     private static readonly MediaBrush _activeBrush = (MediaBrush)_converter.ConvertFromString("#10B981")!;
-    private static readonly MediaBrush _inactiveBrush = (MediaBrush)_converter.ConvertFromString("#6B7280")!;
+    private static readonly MediaBrush _inactiveBrush = (MediaBrush)_converter.ConvertFromString("#6E6E78")!;
 
     public object Convert(object value, Type targetType, object parameter, CultureInfo culture)
     {

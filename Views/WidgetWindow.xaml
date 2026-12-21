@@ -6,7 +6,7 @@
         xmlns:converters="clr-namespace:CrealitySparkXWidget.Converters"
         mc:Ignorable="d"
         Title="Creality SparkX i7 Widget"
-        Width="360"
+        Width="364"
         SizeToContent="Height"
         WindowStyle="None"
         AllowsTransparency="True"
@@ -14,56 +14,54 @@
         ShowInTaskbar="False"
         ResizeMode="NoResize"
         Topmost="True"
+        UseLayoutRounding="True"
+        SnapsToDevicePixels="True"
         Deactivated="Window_Deactivated">
 
     <Window.Resources>
         <converters:BoolToVisibilityConverter x:Key="BoolToVis" />
         <converters:BoolToVisibilityConverter x:Key="InvertBoolToVis" Invert="True" />
         <converters:StringToBrushConverter x:Key="StringToBrush" />
-        <converters:ValueToPercentageConverter x:Key="ToPercent" />
         <converters:BoolToActiveBorderBrushConverter x:Key="BoolToActiveBorderBrush" />
         <converters:BoolToActiveTextConverter x:Key="BoolToActiveText" />
         <converters:BoolToActiveForegroundConverter x:Key="BoolToActiveForeground" />
 
-        <!-- Minimal Grayscale Card Style (Borderless) -->
-        <Style x:Key="CardBorderStyle" TargetType="Border">
-            <Setter Property="Background" Value="Transparent" />
-            <Setter Property="BorderThickness" Value="0" />
-            <Setter Property="Padding" Value="0" />
-        </Style>
-
-        <!-- Minimal Grayscale Sensor Tile Style (Borderless) -->
-        <Style x:Key="SensorCardStyle" TargetType="Border">
-            <Setter Property="Background" Value="Transparent" />
-            <Setter Property="BorderThickness" Value="0" />
-            <Setter Property="Padding" Value="0" />
-        </Style>
-
-        <!-- Clean Office Action Button Style -->
-        <Style x:Key="RoundButtonStyle" TargetType="Button">
-            <Setter Property="Background" Value="Transparent" />
-            <Setter Property="Foreground" Value="#9CA3AF" />
-            <Setter Property="BorderBrush" Value="#24262B" />
+        <!-- Neutral Tile Style -->
+        <Style x:Key="TileBorderStyle" TargetType="Border">
+            <Setter Property="Background" Value="#141417" />
+            <Setter Property="BorderBrush" Value="#232328" />
             <Setter Property="BorderThickness" Value="1" />
-            <Setter Property="Padding" Value="6,3" />
+            <Setter Property="CornerRadius" Value="8" />
+            <Setter Property="Padding" Value="10,8" />
+        </Style>
+
+        <!-- Minimal Icon / Ghost Button -->
+        <Style x:Key="GhostButtonStyle" TargetType="Button">
+            <Setter Property="Background" Value="Transparent" />
+            <Setter Property="Foreground" Value="#A1A1AA" />
+            <Setter Property="BorderBrush" Value="#232328" />
+            <Setter Property="BorderThickness" Value="1" />
+            <Setter Property="Padding" Value="8,4" />
             <Setter Property="Cursor" Value="Hand" />
             <Setter Property="Template">
                 <Setter.Value>
                     <ControlTemplate TargetType="Button">
-                        <Border x:Name="border" Background="{TemplateBinding Background}"
+                        <Border x:Name="border"
+                                Background="{TemplateBinding Background}"
                                 BorderBrush="{TemplateBinding BorderBrush}"
                                 BorderThickness="{TemplateBinding BorderThickness}"
-                                CornerRadius="6" Padding="{TemplateBinding Padding}">
+                                CornerRadius="6"
+                                Padding="{TemplateBinding Padding}">
                             <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center" />
                         </Border>
                         <ControlTemplate.Triggers>
                             <Trigger Property="IsMouseOver" Value="True">
-                                <Setter TargetName="border" Property="Background" Value="#202227" />
-                                <Setter TargetName="border" Property="BorderBrush" Value="#353842" />
+                                <Setter TargetName="border" Property="Background" Value="#1E1E24" />
+                                <Setter TargetName="border" Property="BorderBrush" Value="#34343D" />
                                 <Setter Property="Foreground" Value="#FFFFFF" />
                             </Trigger>
                             <Trigger Property="IsPressed" Value="True">
-                                <Setter TargetName="border" Property="Background" Value="#17181C" />
+                                <Setter TargetName="border" Property="Background" Value="#16161A" />
                             </Trigger>
                         </ControlTemplate.Triggers>
                     </ControlTemplate>
@@ -71,28 +69,108 @@
             </Setter>
         </Style>
 
-        <!-- Minimal Accent Button Style -->
-        <Style x:Key="AccentButtonStyle" TargetType="Button">
-            <Setter Property="Background" Value="#10B981" />
-            <Setter Property="Foreground" Value="#09140F" />
-            <Setter Property="FontWeight" Value="SemiBold" />
+        <!-- Header Icon Button (borderless until hover) -->
+        <Style x:Key="HeaderIconButtonStyle" TargetType="Button">
+            <Setter Property="Background" Value="Transparent" />
+            <Setter Property="Foreground" Value="#8E8E98" />
             <Setter Property="BorderThickness" Value="0" />
-            <Setter Property="Padding" Value="10,5" />
+            <Setter Property="Width" Value="28" />
+            <Setter Property="Height" Value="28" />
             <Setter Property="Cursor" Value="Hand" />
             <Setter Property="Template">
                 <Setter.Value>
                     <ControlTemplate TargetType="Button">
-                        <Border x:Name="border" Background="{TemplateBinding Background}"
-                                CornerRadius="6" Padding="{TemplateBinding Padding}">
+                        <Border x:Name="border"
+                                Background="{TemplateBinding Background}"
+                                CornerRadius="6">
                             <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center" />
                         </Border>
                         <ControlTemplate.Triggers>
                             <Trigger Property="IsMouseOver" Value="True">
-                                <Setter TargetName="border" Property="Background" Value="#059669" />
+                                <Setter TargetName="border" Property="Background" Value="#1E1E24" />
                                 <Setter Property="Foreground" Value="#FFFFFF" />
                             </Trigger>
                             <Trigger Property="IsPressed" Value="True">
-                                <Setter TargetName="border" Property="Background" Value="#047857" />
+                                <Setter TargetName="border" Property="Background" Value="#27272F" />
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <!-- Primary Accent Button -->
+        <Style x:Key="AccentButtonStyle" TargetType="Button">
+            <Setter Property="Background" Value="#10B981" />
+            <Setter Property="Foreground" Value="#06140F" />
+            <Setter Property="FontWeight" Value="SemiBold" />
+            <Setter Property="BorderThickness" Value="0" />
+            <Setter Property="Padding" Value="12,5" />
+            <Setter Property="Cursor" Value="Hand" />
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Border x:Name="border"
+                                Background="{TemplateBinding Background}"
+                                CornerRadius="6"
+                                Padding="{TemplateBinding Padding}">
+                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center" />
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="border" Property="Background" Value="#34D399" />
+                            </Trigger>
+                            <Trigger Property="IsPressed" Value="True">
+                                <Setter TargetName="border" Property="Background" Value="#059669" />
+                                <Setter Property="Foreground" Value="#FFFFFF" />
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <!-- Rounded ProgressBar Style -->
+        <Style x:Key="SlimProgressBarStyle" TargetType="ProgressBar">
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="ProgressBar">
+                        <Grid x:Name="TemplateRoot" SnapsToDevicePixels="True">
+                            <Border x:Name="PART_Track"
+                                    Background="{TemplateBinding Background}"
+                                    CornerRadius="3" />
+                            <Border x:Name="PART_Indicator"
+                                    HorizontalAlignment="Left"
+                                    Background="{TemplateBinding Foreground}"
+                                    CornerRadius="3" />
+                        </Grid>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <!-- Dark TextBox Style -->
+        <Style x:Key="DarkTextBoxStyle" TargetType="TextBox">
+            <Setter Property="Background" Value="#141417" />
+            <Setter Property="Foreground" Value="#FFFFFF" />
+            <Setter Property="CaretBrush" Value="#10B981" />
+            <Setter Property="BorderBrush" Value="#2A2A32" />
+            <Setter Property="BorderThickness" Value="1" />
+            <Setter Property="Padding" Value="8,6" />
+            <Setter Property="FontSize" Value="11.5" />
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="TextBox">
+                        <Border x:Name="border"
+                                Background="{TemplateBinding Background}"
+                                BorderBrush="{TemplateBinding BorderBrush}"
+                                BorderThickness="{TemplateBinding BorderThickness}"
+                                CornerRadius="6">
+                            <ScrollViewer x:Name="PART_ContentHost" Margin="{TemplateBinding Padding}" VerticalAlignment="Center" />
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsKeyboardFocused" Value="True">
+                                <Setter TargetName="border" Property="BorderBrush" Value="#10B981" />
                             </Trigger>
                         </ControlTemplate.Triggers>
                     </ControlTemplate>
@@ -101,24 +179,27 @@
         </Style>
     </Window.Resources>
 
-    <!-- Outer Minimal Dark Grayscale Container -->
-    <Grid Margin="10">
-        <Border Background="#111215"
-                BorderBrush="#24262B"
+    <!-- Shadow margin matches TaskbarPositioner constants (Left/Right/Top=10, Bottom=8) -->
+    <Grid Margin="10,10,10,8">
+        <Border Background="#0D0D0F"
+                BorderBrush="#26262C"
                 BorderThickness="1"
                 CornerRadius="12">
             <Border.Effect>
-                <DropShadowEffect BlurRadius="16" ShadowDepth="3" Direction="270" Opacity="0.5" Color="#000000" />
+                <DropShadowEffect BlurRadius="14" ShadowDepth="2" Direction="270" Opacity="0.55" Color="#000000" />
             </Border.Effect>
 
             <Grid>
                 <Grid.RowDefinitions>
-                    <RowDefinition Height="Auto" /> <!-- Header -->
-                    <RowDefinition Height="*" />    <!-- Content / Tabs -->
+                    <RowDefinition Height="Auto" />
+                    <RowDefinition Height="*" />
                 </Grid.RowDefinitions>
 
                 <!-- HEADER -->
-                <Border Grid.Row="0" Background="Transparent" CornerRadius="11,11,0,0" Padding="12,9" BorderBrush="#202227" BorderThickness="0,0,0,1">
+                <Border Grid.Row="0"
+                        Padding="14,10"
+                        BorderBrush="#1E1E23"
+                        BorderThickness="0,0,0,1">
                     <Grid>
                         <Grid.ColumnDefinitions>
                             <ColumnDefinition Width="Auto" />
@@ -126,374 +207,534 @@
                             <ColumnDefinition Width="Auto" />
                         </Grid.ColumnDefinitions>
 
-                        <!-- Minimal Printer Badge -->
-                        <Border Grid.Column="0" Width="24" Height="24" Background="Transparent" BorderThickness="0" Margin="0,0,8,0">
-                            <TextBlock Text="⚡" FontSize="13" HorizontalAlignment="Center" VerticalAlignment="Center" Foreground="#10B981" />
+                        <!-- Crisp monochrome printer glyph -->
+                        <Border Grid.Column="0"
+                                Width="28" Height="28"
+                                Background="#151519"
+                                BorderBrush="#26262C"
+                                BorderThickness="1"
+                                CornerRadius="7"
+                                Margin="0,0,10,0">
+                            <Path Width="14" Height="14"
+                                  Stretch="Uniform"
+                                  Stroke="#10B981"
+                                  StrokeThickness="1.7"
+                                  StrokeLineJoin="Round"
+                                  StrokeStartLineCap="Round"
+                                  StrokeEndLineCap="Round"
+                                  Data="M3,19 L21,19 M5,19 L5,5 L19,5 L19,19 M5,9 L19,9 M10,12 L14,12 L12,15 Z" />
                         </Border>
 
-                        <!-- Title and Status -->
+                        <!-- Title + Concise Status -->
                         <StackPanel Grid.Column="1" VerticalAlignment="Center">
-                            <TextBlock Text="Creality SparkX i7" FontWeight="SemiBold" FontSize="12.5" Foreground="#FFFFFF" />
+                            <TextBlock Text="SparkX i7"
+                                       FontWeight="SemiBold"
+                                       FontSize="13"
+                                       Foreground="#FFFFFF" />
                             <StackPanel Orientation="Horizontal" Margin="0,1,0,0" VerticalAlignment="Center">
-                                <Ellipse Width="6" Height="6" Margin="0,0,5,0" VerticalAlignment="Center"
+                                <Ellipse Width="6" Height="6"
+                                         Margin="0,0,5,0"
+                                         VerticalAlignment="Center"
                                          Fill="{Binding StatusColor, Converter={StaticResource StringToBrush}}" />
-                                <TextBlock Text="{Binding StatusBadgeText}" FontSize="10" FontWeight="Medium"
-                                           Foreground="{Binding StatusColor, Converter={StaticResource StringToBrush}}" VerticalAlignment="Center" />
-
-                                <!-- Polling Activity Ping Icon -->
-                                <StackPanel Orientation="Horizontal" VerticalAlignment="Center" Margin="8,0,0,0"
-                                            ToolTip="{Binding LastUpdatedTooltip}">
-                                    <TextBlock Text="🔄" FontSize="10" VerticalAlignment="Center" RenderTransformOrigin="0.5,0.5">
-                                        <TextBlock.RenderTransform>
-                                            <RotateTransform Angle="0" />
-                                        </TextBlock.RenderTransform>
-                                        <TextBlock.Style>
-                                            <Style TargetType="TextBlock">
-                                                <Setter Property="Foreground" Value="#4B5563" />
-                                                <Setter Property="Opacity" Value="0.35" />
-                                                <Style.Triggers>
-                                                    <DataTrigger Binding="{Binding IsPollPulse}" Value="True">
-                                                        <Setter Property="Foreground" Value="#10B981" />
-                                                        <Setter Property="Opacity" Value="1.0" />
-                                                        <DataTrigger.EnterActions>
-                                                            <BeginStoryboard>
-                                                                <Storyboard>
-                                                                    <DoubleAnimation Storyboard.TargetProperty="(UIElement.RenderTransform).(RotateTransform.Angle)"
-                                                                                     By="180" Duration="0:0:0.35" />
-                                                                </Storyboard>
-                                                            </BeginStoryboard>
-                                                        </DataTrigger.EnterActions>
-                                                    </DataTrigger>
-                                                </Style.Triggers>
-                                            </Style>
-                                        </TextBlock.Style>
-                                    </TextBlock>
-                                    <TextBlock Text="{Binding LastUpdatedShort}" FontSize="8.5" Foreground="#6B7280" Margin="3,0,0,0" VerticalAlignment="Center" />
-                                </StackPanel>
+                                <TextBlock Text="{Binding StatusBadgeText}"
+                                           FontSize="10.5"
+                                           FontWeight="Medium"
+                                           Foreground="{Binding StatusColor, Converter={StaticResource StringToBrush}}"
+                                           VerticalAlignment="Center" />
                             </StackPanel>
                         </StackPanel>
 
-                        <!-- Header Action Buttons -->
+                        <!-- Action Buttons -->
                         <StackPanel Grid.Column="2" Orientation="Horizontal" VerticalAlignment="Center">
-                            <Button Style="{StaticResource RoundButtonStyle}" Command="{Binding OpenWebDashboardCommand}"
-                                    ToolTip="Apri Dashboard Web nel Browser" Width="26" Height="26" Padding="0" Margin="0,0,5,0">
-                                <TextBlock Text="🌐" FontSize="11" />
+                            <Button Style="{StaticResource HeaderIconButtonStyle}"
+                                    Command="{Binding OpenWebDashboardCommand}"
+                                    ToolTip="Apri interfaccia web"
+                                    Margin="0,0,2,0">
+                                <Path Width="14" Height="14" Stretch="Uniform"
+                                      Stroke="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}"
+                                      StrokeThickness="1.5"
+                                      Data="M12,2 A10,10 0 1,0 12,22 A10,10 0 1,0 12,2 Z M2,12 L22,12 M12,2 A15,15 0 0,1 12,22 M12,2 A15,15 0 0,0 12,22" />
                             </Button>
-                            <Button Style="{StaticResource RoundButtonStyle}" Command="{Binding ToggleSettingsCommand}"
-                                    ToolTip="Impostazioni" Width="26" Height="26" Padding="0" Margin="0,0,5,0">
-                                <TextBlock Text="⚙" FontSize="11" />
+                            <Button Style="{StaticResource HeaderIconButtonStyle}"
+                                    Command="{Binding ToggleSettingsCommand}"
+                                    ToolTip="Impostazioni"
+                                    Margin="0,0,2,0">
+                                <Path Width="14" Height="14" Stretch="Uniform"
+                                      Stroke="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}"
+                                      StrokeThickness="1.5"
+                                      StrokeLineJoin="Round"
+                                      Data="M12,15.5 A3.5,3.5 0 1,0 12,8.5 A3.5,3.5 0 1,0 12,15.5 Z M19.4,15 A1.65,1.65 0 0,0 19.73,16.82 L19.79,16.88 A2,2 0 1,1 16.96,19.71 L16.9,19.65 A1.65,1.65 0 0,0 15.08,19.32 A1.65,1.65 0 0,0 14.08,20.83 L14.08,21 A2,2 0 1,1 10.08,21 L10.08,20.91 A1.65,1.65 0 0,0 9,19.4 A1.65,1.65 0 0,0 7.18,19.73 L7.12,19.79 A2,2 0 1,1 4.29,16.96 L4.35,16.9 A1.65,1.65 0 0,0 4.68,15.08 A1.65,1.65 0 0,0 3.17,14.08 L3,14.08 A2,2 0 1,1 3,10.08 L3.09,10.08 A1.65,1.65 0 0,0 4.6,9 A1.65,1.65 0 0,0 4.27,7.18 L4.21,7.12 A2,2 0 1,1 7.04,4.29 L7.1,4.35 A1.65,1.65 0 0,0 8.92,4.68 L9,4.68 A1.65,1.65 0 0,0 10,3.17 L10,3 A2,2 0 1,1 14,3 L14,3.09 A1.65,1.65 0 0,0 15,4.6 A1.65,1.65 0 0,0 16.82,4.27 L16.88,4.21 A2,2 0 1,1 19.71,7.04 L19.65,7.1 A1.65,1.65 0 0,0 19.32,8.92 L19.32,9 A1.65,1.65 0 0,0 20.83,10 L21,10 A2,2 0 1,1 21,14 L20.91,14 A1.65,1.65 0 0,0 19.4,15 Z" />
                             </Button>
-                            <Button Style="{StaticResource RoundButtonStyle}" Click="CloseButton_Click"
-                                    ToolTip="Chiudi / Nascondi" Width="26" Height="26" Padding="0">
-                                <TextBlock Text="✕" FontSize="10" FontWeight="SemiBold" Foreground="#828792" />
+                            <Button Style="{StaticResource HeaderIconButtonStyle}"
+                                    Click="CloseButton_Click"
+                                    ToolTip="Nascondi">
+                                <Path Width="11" Height="11" Stretch="Uniform"
+                                      Stroke="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}"
+                                      StrokeThickness="1.8"
+                                      StrokeStartLineCap="Round"
+                                      StrokeEndLineCap="Round"
+                                      Data="M4,4 L16,16 M16,4 L4,16" />
                             </Button>
                         </StackPanel>
                     </Grid>
                 </Border>
 
                 <!-- TAB 1: TELEMETRY DASHBOARD -->
-                <Grid Grid.Row="1" Visibility="{Binding IsSettingsOpen, Converter={StaticResource InvertBoolToVis}}">
-                    <StackPanel Margin="11,9" VerticalAlignment="Top">
+                <StackPanel Grid.Row="1"
+                            Margin="12,11,12,10"
+                            Visibility="{Binding IsSettingsOpen, Converter={StaticResource InvertBoolToVis}}">
 
-                        <!-- OFFLINE NOTICE -->
-                        <Border Style="{StaticResource CardBorderStyle}"
-                                Background="Transparent" BorderBrush="#451D24"
-                                Margin="0,0,0,9"
-                                Visibility="{Binding IsOffline, Converter={StaticResource BoolToVis}}">
-                            <StackPanel>
-                                <StackPanel Orientation="Horizontal" Margin="0,0,0,4">
-                                    <TextBlock Text="⚠️" FontSize="14" Margin="0,0,6,0" VerticalAlignment="Center" />
-                                    <TextBlock Text="Stampante non raggiungibile" FontWeight="SemiBold" FontSize="11.5" Foreground="#F87171" VerticalAlignment="Center" />
-                                </StackPanel>
-                                <TextBlock Text="Verifica che la Creality SparkX i7 sia accesa e raggiungibile sulla porta 7125."
-                                           FontSize="10.5" Foreground="#9CA3AF" TextWrapping="Wrap" Margin="0,0,0,8" />
-                                <StackPanel Orientation="Horizontal">
-                                    <Button Style="{StaticResource AccentButtonStyle}" Command="{Binding ReconnectCommand}" Content="Riconnetti" FontSize="10.5" Margin="0,0,6,0" />
-                                    <Button Style="{StaticResource RoundButtonStyle}" Command="{Binding ToggleDemoModeCommand}" Content="Attiva Demo" FontSize="10.5" />
-                                </StackPanel>
+                    <!-- OFFLINE NOTICE -->
+                    <Border Style="{StaticResource TileBorderStyle}"
+                            Margin="0,0,0,10"
+                            Padding="12,10"
+                            Visibility="{Binding IsOffline, Converter={StaticResource BoolToVis}}">
+                        <StackPanel>
+                            <StackPanel Orientation="Horizontal" Margin="0,0,0,4">
+                                <Path Width="13" Height="13" Stretch="Uniform"
+                                      Stroke="#E4E4E7" StrokeThickness="1.7" StrokeLineJoin="Round"
+                                      Margin="0,0,7,0" VerticalAlignment="Center"
+                                      Data="M12,3 L22,20 L2,20 Z M12,10 L12,14 M12,17 L12,17.2" />
+                                <TextBlock Text="Stampante non raggiungibile"
+                                           FontWeight="SemiBold"
+                                           FontSize="12"
+                                           Foreground="#FFFFFF"
+                                           VerticalAlignment="Center" />
                             </StackPanel>
-                        </Border>
+                            <TextBlock Text="{Binding OfflineHintText}"
+                                       FontSize="10.5"
+                                       Foreground="#8E8E98"
+                                       TextWrapping="Wrap"
+                                       Margin="0,0,0,10" />
+                            <StackPanel Orientation="Horizontal">
+                                <Button Style="{StaticResource AccentButtonStyle}"
+                                        Command="{Binding ReconnectCommand}"
+                                        Content="Riconnetti"
+                                        FontSize="11"
+                                        Margin="0,0,6,0" />
+                                <Button Style="{StaticResource GhostButtonStyle}"
+                                        Command="{Binding ToggleDemoModeCommand}"
+                                        Content="Modalità demo"
+                                        FontSize="11" />
+                            </StackPanel>
+                        </StackPanel>
+                    </Border>
 
-                        <!-- ACTIVE JOB CARD (When Printing or Paused) -->
-                        <Border Style="{StaticResource CardBorderStyle}" Margin="0,0,0,8"
+                    <!-- ACTIVE JOB SECTION (Printing / Paused) -->
+                    <StackPanel Margin="0,0,0,12"
                                 Visibility="{Binding IsPrinting, Converter={StaticResource BoolToVis}}">
-                            <StackPanel>
-                                <!-- File Name -->
-                                <Grid Margin="0,0,0,6">
-                                    <Grid.ColumnDefinitions>
-                                        <ColumnDefinition Width="Auto" />
-                                        <ColumnDefinition Width="*" />
-                                    </Grid.ColumnDefinitions>
-                                    <TextBlock Grid.Column="0" Text="📦" FontSize="12" Margin="0,0,5,0" VerticalAlignment="Center" />
-                                    <TextBlock Grid.Column="1" Text="{Binding Telemetry.CurrentFile, FallbackValue='modello_3d.gcode'}"
-                                               FontWeight="SemiBold" FontSize="11.5" Foreground="#FFFFFF"
-                                               TextTrimming="CharacterEllipsis" VerticalAlignment="Center" />
-                                </Grid>
 
-                                <!-- Minimal Slim Progress Bar -->
-                                <Grid Margin="0,2,0,6">
-                                    <ProgressBar Height="5" Value="{Binding Telemetry.ProgressPercentage}" Minimum="0" Maximum="100"
-                                                 BorderThickness="0" Background="#222429" Foreground="#10B981" />
-                                </Grid>
+                        <!-- File name + full filename tooltip -->
+                        <TextBlock Text="{Binding CleanFileName}"
+                                   ToolTip="{Binding Telemetry.CurrentFile}"
+                                   FontWeight="SemiBold"
+                                   FontSize="12.5"
+                                   Foreground="#FFFFFF"
+                                   TextTrimming="CharacterEllipsis"
+                                   Margin="0,0,0,2" />
 
-                                <!-- Progress % and Times -->
-                                <Grid Margin="0,0,0,6">
-                                    <Grid.ColumnDefinitions>
-                                        <ColumnDefinition Width="Auto" />
-                                        <ColumnDefinition Width="*" />
-                                        <ColumnDefinition Width="Auto" />
-                                    </Grid.ColumnDefinitions>
-                                    <TextBlock Grid.Column="0" Text="{Binding Telemetry.ProgressPercentage, StringFormat='{}{0:F0}%'}"
-                                               FontSize="16" FontWeight="Bold" Foreground="#FFFFFF" VerticalAlignment="Center" />
-                                    <StackPanel Grid.Column="2" HorizontalAlignment="Right" VerticalAlignment="Center">
-                                        <TextBlock Text="{Binding TimeFormatted}" FontSize="10" Foreground="#828792" HorizontalAlignment="Right" />
-                                        <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,1,0,0">
-                                            <TextBlock Text="ETA: " FontSize="10" Foreground="#6B7280" />
-                                            <TextBlock Text="{Binding ETAFormatted}" FontSize="10" FontWeight="SemiBold" Foreground="#FFFFFF" />
-                                        </StackPanel>
-                                    </StackPanel>
-                                </Grid>
+                        <!-- Compact single-line phase indicator -->
+                        <StackPanel Orientation="Horizontal" Margin="0,0,0,9">
+                            <Ellipse Width="5" Height="5"
+                                     Margin="0,0,6,0"
+                                     VerticalAlignment="Center"
+                                     Fill="{Binding DetailedActivityColor, Converter={StaticResource StringToBrush}}" />
+                            <TextBlock Text="{Binding DetailedActivityTitle}"
+                                       FontSize="10.5"
+                                       FontWeight="SemiBold"
+                                       Foreground="{Binding DetailedActivityColor, Converter={StaticResource StringToBrush}}"
+                                       VerticalAlignment="Center" />
+                            <TextBlock Text=" · " FontSize="10.5" Foreground="#5E5E68" VerticalAlignment="Center" />
+                            <TextBlock Text="{Binding DetailedActivityDescription}"
+                                       FontSize="10.5"
+                                       Foreground="#8E8E98"
+                                       TextTrimming="CharacterEllipsis"
+                                       MaxWidth="215"
+                                       VerticalAlignment="Center" />
+                        </StackPanel>
 
-                                <!-- DETAILED ACTIVITY / PHASE BANNER -->
-                                <Border Padding="0,2" Margin="0,0,0,6"
-                                        Background="Transparent" BorderThickness="0">
-                                    <Grid>
-                                        <Grid.ColumnDefinitions>
-                                            <ColumnDefinition Width="Auto" />
-                                            <ColumnDefinition Width="*" />
-                                        </Grid.ColumnDefinitions>
+                        <!-- Rounded Accent Progress Bar -->
+                        <ProgressBar Style="{StaticResource SlimProgressBarStyle}"
+                                     Height="6"
+                                     Value="{Binding Telemetry.ProgressPercentage}"
+                                     Minimum="0"
+                                     Maximum="100"
+                                     Background="#202026"
+                                     Foreground="#10B981"
+                                     Margin="0,0,0,9" />
 
-                                        <TextBlock Grid.Column="0" Text="{Binding DetailedActivityIcon}" FontSize="13" Margin="0,0,6,0" VerticalAlignment="Center" />
-
-                                        <StackPanel Grid.Column="1" VerticalAlignment="Center">
-                                            <Grid>
-                                                <TextBlock Text="{Binding DetailedActivityTitle}" FontWeight="SemiBold" FontSize="10.5"
-                                                           Foreground="{Binding DetailedActivityColor, Converter={StaticResource StringToBrush}}" />
-                                                <TextBlock Text="{Binding SlicerMessage}" HorizontalAlignment="Right" FontSize="9"
-                                                           Foreground="#6B7280" MaxWidth="140" TextTrimming="CharacterEllipsis"
-                                                           Visibility="{Binding HasSlicerMessage, Converter={StaticResource BoolToVis}}" />
-                                            </Grid>
-                                            <TextBlock Text="{Binding DetailedActivityDescription}" FontSize="9.5" Foreground="#9CA3AF" Margin="0,1,0,0" TextWrapping="Wrap" />
-                                        </StackPanel>
-                                    </Grid>
-                                </Border>
-
-                                <Separator Background="#222429" Margin="0,1,0,6" />
-
-                                <!-- Layers, Z Height and Speed -->
-                                <Grid>
-                                    <Grid.ColumnDefinitions>
-                                        <ColumnDefinition Width="*" />
-                                        <ColumnDefinition Width="*" />
-                                        <ColumnDefinition Width="*" />
-                                    </Grid.ColumnDefinitions>
-
-                                    <!-- Layer -->
-                                    <StackPanel Grid.Column="0">
-                                        <TextBlock Text="LAYER" FontSize="8.5" FontWeight="SemiBold" Foreground="#6B7280" />
-                                        <TextBlock Text="{Binding LayerDisplay}" FontSize="11" FontWeight="SemiBold" Foreground="#FFFFFF" Margin="0,1,0,0" />
-                                    </StackPanel>
-
-                                    <!-- Z Height -->
-                                    <StackPanel Grid.Column="1">
-                                        <TextBlock Text="QUOTA Z" FontSize="8.5" FontWeight="SemiBold" Foreground="#6B7280" />
-                                        <TextBlock Text="{Binding ZDisplay}" FontSize="11" FontWeight="SemiBold" Foreground="#FFFFFF" Margin="0,1,0,0" />
-                                    </StackPanel>
-
-                                    <!-- Speed -->
-                                    <StackPanel Grid.Column="2">
-                                        <TextBlock Text="VELOCITÀ" FontSize="8.5" FontWeight="SemiBold" Foreground="#6B7280" />
-                                        <TextBlock Text="{Binding SpeedDisplay}" FontSize="11" FontWeight="SemiBold" Foreground="#FFFFFF" Margin="0,1,0,0" />
-                                    </StackPanel>
-                                </Grid>
-                            </StackPanel>
-                        </Border>
-                        <Separator Background="#202227" Margin="0,0,0,9" Visibility="{Binding IsPrinting, Converter={StaticResource BoolToVis}}" />
-
-                        <!-- CFS MULTI-COLOR (If present) -->
-                        <Border Style="{StaticResource CardBorderStyle}" Margin="0,0,0,8"
-                                Visibility="{Binding HasCfs, Converter={StaticResource BoolToVis}}">
-                            <StackPanel>
-                                <Grid Margin="0,0,0,6">
-                                    <TextBlock Text="SISTEMA FILAMENTI (CFS)" FontSize="9" FontWeight="SemiBold" Foreground="#828792" VerticalAlignment="Center" />
-                                    <TextBlock Text="4 Slot" FontSize="8.5" Foreground="#6B7280" HorizontalAlignment="Right" VerticalAlignment="Center" />
-                                </Grid>
-                                <ItemsControl ItemsSource="{Binding CfsSlots}">
-                                    <ItemsControl.ItemsPanel>
-                                        <ItemsPanelTemplate>
-                                            <UniformGrid Columns="4" />
-                                        </ItemsPanelTemplate>
-                                    </ItemsControl.ItemsPanel>
-                                    <ItemsControl.ItemTemplate>
-                                        <DataTemplate>
-                                            <Border Padding="2,3" Margin="2,0" Background="Transparent"
-                                                    BorderThickness="0">
-                                                <StackPanel HorizontalAlignment="Center">
-                                                    <Grid Width="18" Height="18" Margin="0,0,0,3">
-                                                        <Ellipse Fill="{Binding ColorHex, Converter={StaticResource StringToBrush}}"
-                                                                 Stroke="#374151" StrokeThickness="1" />
-                                                        <TextBlock Text="✓" FontSize="9" FontWeight="Bold" Foreground="#FFFFFF"
-                                                                   HorizontalAlignment="Center" VerticalAlignment="Center"
-                                                                   Visibility="{Binding IsActive, Converter={StaticResource BoolToVis}}" />
-                                                    </Grid>
-                                                    <TextBlock Text="{Binding DisplayName}" FontSize="8.5" FontWeight="Medium"
-                                                               Foreground="#E5E7EB" HorizontalAlignment="Center" TextTrimming="CharacterEllipsis" />
-                                                    <TextBlock Text="{Binding IsActive, Converter={StaticResource BoolToActiveText}}"
-                                                               Foreground="{Binding IsActive, Converter={StaticResource BoolToActiveForeground}}"
-                                                               FontSize="7.5" FontWeight="SemiBold" HorizontalAlignment="Center" Margin="0,1,0,0" />
-                                                </StackPanel>
-                                            </Border>
-                                        </DataTemplate>
-                                    </ItemsControl.ItemTemplate>
-                                </ItemsControl>
-                            </StackPanel>
-                        </Border>
-                        <Separator Background="#202227" Margin="0,0,0,9" Visibility="{Binding HasCfs, Converter={StaticResource BoolToVis}}" />
-
-                        <!-- IDLE NOTICE (When Connected but not printing) -->
-                        <Border Style="{StaticResource CardBorderStyle}" Margin="0,0,0,8"
-                                Visibility="{Binding IsIdle, Converter={StaticResource BoolToVis}}">
-                            <StackPanel>
-                                <StackPanel Orientation="Horizontal" Margin="0,0,0,3">
-                                    <TextBlock Text="{Binding DetailedActivityIcon}" FontSize="13" Margin="0,0,6,0" VerticalAlignment="Center" />
-                                    <TextBlock Text="{Binding DetailedActivityTitle}" FontWeight="SemiBold" FontSize="11.5"
-                                               Foreground="{Binding DetailedActivityColor, Converter={StaticResource StringToBrush}}" VerticalAlignment="Center" />
-                                </StackPanel>
-                                <TextBlock Text="{Binding DetailedActivityDescription}"
-                                           FontSize="10" Foreground="#9CA3AF" TextWrapping="Wrap" />
-                            </StackPanel>
-                        </Border>
-                        <Separator Background="#202227" Margin="0,0,0,9" Visibility="{Binding IsIdle, Converter={StaticResource BoolToVis}}" />
-
-                        <!-- SENSORS & TEMPERATURES TITLE -->
-                        <TextBlock Text="SENSORI &amp; TEMPERATURE" FontSize="9" FontWeight="SemiBold"
-                                   Foreground="#828792" Margin="2,0,0,6" />
-
-                        <!-- SENSORS GRID 2x2 -->
-                        <Grid Margin="0,0,0,8">
-                            <Grid.RowDefinitions>
-                                <RowDefinition Height="Auto" />
-                                <RowDefinition Height="Auto" />
-                            </Grid.RowDefinitions>
+                        <!-- Hero % + Clear Time Columns -->
+                        <Grid Margin="0,0,0,10">
                             <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="Auto" />
                                 <ColumnDefinition Width="*" />
-                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="Auto" />
+                                <ColumnDefinition Width="12" />
+                                <ColumnDefinition Width="Auto" />
+                                <ColumnDefinition Width="12" />
+                                <ColumnDefinition Width="Auto" />
                             </Grid.ColumnDefinitions>
 
-                            <!-- NOZZLE / EXTRUDER CARD -->
-                            <Border Grid.Row="0" Grid.Column="0" Style="{StaticResource SensorCardStyle}" Margin="0,0,8,8">
-                                <StackPanel>
-                                    <Grid Margin="0,0,0,2">
-                                        <TextBlock Text="🔥 Ugello" FontSize="10" FontWeight="Medium" Foreground="#F87171" />
-                                        <TextBlock HorizontalAlignment="Right" FontSize="9" Foreground="#6B7280">
-                                            <Run Text="Set: " />
-                                            <Run Text="{Binding Telemetry.TargetNozzleTemperature, StringFormat='{}{0:F0} °C'}" Foreground="#9CA3AF" />
-                                        </TextBlock>
-                                    </Grid>
-                                    <TextBlock Text="{Binding Telemetry.NozzleTemperature, StringFormat='{}{0:F1} °C'}"
-                                               FontSize="15" FontWeight="Bold" Foreground="#FFFFFF" Margin="0,1,0,3" />
-                                    <ProgressBar Height="3" Value="{Binding Telemetry.NozzleTemperature}" Minimum="0" Maximum="300"
-                                                 BorderThickness="0" Background="#222429" Foreground="#EF4444" />
-                                </StackPanel>
-                            </Border>
+                            <!-- Progress % -->
+                            <StackPanel Grid.Column="0" VerticalAlignment="Center">
+                                <TextBlock Text="PROGRESSO" FontSize="8" FontWeight="SemiBold" Foreground="#6E6E78" />
+                                <TextBlock Text="{Binding ProgressDisplay}"
+                                           FontSize="22"
+                                           FontWeight="Bold"
+                                           Foreground="#FFFFFF"
+                                           Margin="0,-2,0,0" />
+                            </StackPanel>
 
-                            <!-- BED CARD -->
-                            <Border Grid.Row="0" Grid.Column="1" Style="{StaticResource SensorCardStyle}" Margin="8,0,0,8">
-                                <StackPanel>
-                                    <Grid Margin="0,0,0,2">
-                                        <TextBlock Text="♨️ Piatto" FontSize="10" FontWeight="Medium" Foreground="#FBBF24" />
-                                        <TextBlock HorizontalAlignment="Right" FontSize="9" Foreground="#6B7280">
-                                            <Run Text="Set: " />
-                                            <Run Text="{Binding Telemetry.TargetBedTemperature, StringFormat='{}{0:F0} °C'}" Foreground="#9CA3AF" />
-                                        </TextBlock>
-                                    </Grid>
-                                    <TextBlock Text="{Binding Telemetry.BedTemperature, StringFormat='{}{0:F1} °C'}"
-                                               FontSize="15" FontWeight="Bold" Foreground="#FFFFFF" Margin="0,1,0,3" />
-                                    <ProgressBar Height="3" Value="{Binding Telemetry.BedTemperature}" Minimum="0" Maximum="110"
-                                                 BorderThickness="0" Background="#222429" Foreground="#F59E0B" />
-                                </StackPanel>
-                            </Border>
+                            <!-- Elapsed -->
+                            <StackPanel Grid.Column="2" HorizontalAlignment="Right" VerticalAlignment="Center">
+                                <TextBlock Text="TRASCORSO" FontSize="8" FontWeight="SemiBold" Foreground="#6E6E78" HorizontalAlignment="Right" />
+                                <TextBlock Text="{Binding TimeElapsedDisplay}"
+                                           FontSize="11.5"
+                                           FontWeight="SemiBold"
+                                           Foreground="#D4D4D8"
+                                           HorizontalAlignment="Right"
+                                           Margin="0,2,0,0" />
+                            </StackPanel>
 
-                            <!-- CHAMBER / MCU CARD -->
-                            <Border Grid.Row="1" Grid.Column="0" Style="{StaticResource SensorCardStyle}" Margin="0,0,8,0">
-                                <StackPanel>
-                                    <TextBlock Text="{Binding SecondarySensorTitle}" FontSize="10" FontWeight="Medium" Foreground="#38BDF8" Margin="0,0,0,2" />
-                                    <TextBlock Text="{Binding SecondarySensorValue}"
-                                               FontSize="15" FontWeight="Bold" Foreground="#FFFFFF" Margin="0,1,0,1" />
-                                    <TextBlock Text="{Binding SecondarySensorSubtext}" FontSize="8.5" Foreground="#6B7280" />
-                                </StackPanel>
-                            </Border>
+                            <!-- Remaining -->
+                            <StackPanel Grid.Column="4" HorizontalAlignment="Right" VerticalAlignment="Center">
+                                <TextBlock Text="RIMANENTE" FontSize="8" FontWeight="SemiBold" Foreground="#6E6E78" HorizontalAlignment="Right" />
+                                <TextBlock Text="{Binding TimeRemainingDisplay}"
+                                           FontSize="11.5"
+                                           FontWeight="SemiBold"
+                                           Foreground="#D4D4D8"
+                                           HorizontalAlignment="Right"
+                                           Margin="0,2,0,0" />
+                            </StackPanel>
 
-                            <!-- COOLING FAN CARD -->
-                            <Border Grid.Row="1" Grid.Column="1" Style="{StaticResource SensorCardStyle}" Margin="8,0,0,0">
-                                <StackPanel>
-                                    <TextBlock Text="🌀 Ventola" FontSize="10" FontWeight="Medium" Foreground="#34D399" Margin="0,0,0,2" />
-                                    <TextBlock Text="{Binding FanDisplay}"
-                                               FontSize="15" FontWeight="Bold" Foreground="#FFFFFF" Margin="0,1,0,1" />
-                                    <TextBlock Text="Raffreddamento pezzo" FontSize="8.5" Foreground="#6B7280" />
-                                </StackPanel>
-                            </Border>
+                            <!-- ETA -->
+                            <StackPanel Grid.Column="6" HorizontalAlignment="Right" VerticalAlignment="Center"
+                                        ToolTip="Orario di fine stimato dalla durata totale dello slicer">
+                                <TextBlock Text="FINE (ETA)" FontSize="8" FontWeight="SemiBold" Foreground="#6E6E78" HorizontalAlignment="Right" />
+                                <TextBlock Text="{Binding ETAFormatted}"
+                                           FontSize="11.5"
+                                           FontWeight="Bold"
+                                           Foreground="#10B981"
+                                           HorizontalAlignment="Right"
+                                           Margin="0,2,0,0" />
+                            </StackPanel>
                         </Grid>
 
-                        <!-- QUICK FOOTER BAR -->
-                        <Border Margin="0,4,0,0" Padding="0,2,0,0">
+                        <!-- Print Geometry Tile Strip -->
+                        <Border Style="{StaticResource TileBorderStyle}" Padding="10,7">
                             <Grid>
-                                <TextBlock Text="{Binding FooterStatusDisplay, FallbackValue='Pronto'}"
-                                           FontSize="9" Foreground="#6B7280" VerticalAlignment="Center" />
-                                <Button Style="{StaticResource RoundButtonStyle}" Command="{Binding ReconnectCommand}"
-                                        HorizontalAlignment="Right" Padding="6,2" FontSize="9.5">
-                                    <StackPanel Orientation="Horizontal">
-                                        <TextBlock Text="🔄 " FontSize="8.5" />
-                                        <TextBlock Text="Aggiorna" />
-                                    </StackPanel>
-                                </Button>
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*" />
+                                    <ColumnDefinition Width="1" />
+                                    <ColumnDefinition Width="*" />
+                                    <ColumnDefinition Width="1" />
+                                    <ColumnDefinition Width="*" />
+                                </Grid.ColumnDefinitions>
+
+                                <StackPanel Grid.Column="0" HorizontalAlignment="Left">
+                                    <TextBlock Text="LAYER" FontSize="8" FontWeight="SemiBold" Foreground="#6E6E78" />
+                                    <TextBlock Text="{Binding LayerDisplay}" FontSize="12" FontWeight="SemiBold" Foreground="#FFFFFF" Margin="0,1,0,0" />
+                                    <TextBlock Text="{Binding LayerPercentDisplay}" FontSize="8.5" Foreground="#5E5E68" />
+                                </StackPanel>
+
+                                <Rectangle Grid.Column="1" Fill="#232328" Margin="0,2" />
+
+                                <StackPanel Grid.Column="2" Margin="10,0,0,0">
+                                    <TextBlock Text="QUOTA Z" FontSize="8" FontWeight="SemiBold" Foreground="#6E6E78" />
+                                    <TextBlock Text="{Binding ZDisplay}" FontSize="12" FontWeight="SemiBold" Foreground="#FFFFFF" Margin="0,1,0,0" />
+                                    <TextBlock Text="Altezza ugello" FontSize="8.5" Foreground="#5E5E68" />
+                                </StackPanel>
+
+                                <Rectangle Grid.Column="3" Fill="#232328" Margin="0,2" />
+
+                                <StackPanel Grid.Column="4" Margin="10,0,0,0">
+                                    <TextBlock Text="VELOCITÀ" FontSize="8" FontWeight="SemiBold" Foreground="#6E6E78" />
+                                    <TextBlock Text="{Binding SpeedDisplay}" FontSize="12" FontWeight="SemiBold" Foreground="#FFFFFF" Margin="0,1,0,0" />
+                                    <TextBlock Text="Movimento testa" FontSize="8.5" Foreground="#5E5E68" />
+                                </StackPanel>
                             </Grid>
                         </Border>
                     </StackPanel>
-                </Grid>
+
+                    <!-- IDLE / COMPLETED NOTICE -->
+                    <Border Style="{StaticResource TileBorderStyle}"
+                            Margin="0,0,0,12"
+                            Padding="12,9"
+                            Visibility="{Binding IsIdle, Converter={StaticResource BoolToVis}}">
+                        <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                            <Ellipse Width="7" Height="7"
+                                     Fill="{Binding DetailedActivityColor, Converter={StaticResource StringToBrush}}"
+                                     Margin="0,0,9,0"
+                                     VerticalAlignment="Center" />
+                            <StackPanel>
+                                <TextBlock Text="{Binding DetailedActivityTitle}"
+                                           FontWeight="SemiBold"
+                                           FontSize="12"
+                                           Foreground="#FFFFFF" />
+                                <TextBlock Text="{Binding DetailedActivityDescription}"
+                                           FontSize="10"
+                                           Foreground="#8E8E98"
+                                           Margin="0,1,0,0" />
+                            </StackPanel>
+                        </StackPanel>
+                    </Border>
+
+                    <!-- CFS FILAMENTS -->
+                    <StackPanel Margin="0,0,0,12"
+                                Visibility="{Binding HasCfs, Converter={StaticResource BoolToVis}}">
+                        <Grid Margin="1,0,1,6">
+                            <TextBlock Text="FILAMENTI CFS"
+                                       FontSize="8.5"
+                                       FontWeight="SemiBold"
+                                       Foreground="#71717A"
+                                       VerticalAlignment="Center" />
+                            <TextBlock Text="{Binding CfsHeaderMeta}"
+                                       FontSize="9"
+                                       Foreground="#8E8E98"
+                                       HorizontalAlignment="Right"
+                                       VerticalAlignment="Center" />
+                        </Grid>
+
+                        <ItemsControl ItemsSource="{Binding CfsSlots}">
+                            <ItemsControl.ItemsPanel>
+                                <ItemsPanelTemplate>
+                                    <UniformGrid Columns="4" />
+                                </ItemsPanelTemplate>
+                            </ItemsControl.ItemsPanel>
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate>
+                                    <Border Background="#141417"
+                                            BorderBrush="{Binding IsActive, Converter={StaticResource BoolToActiveBorderBrush}}"
+                                            BorderThickness="1"
+                                            CornerRadius="7"
+                                            Padding="4,6"
+                                            Margin="2,0">
+                                        <StackPanel HorizontalAlignment="Center">
+                                            <!-- Physical spool color dot (with accent ring when active, safe for white spools) -->
+                                            <Border Width="22" Height="22"
+                                                    CornerRadius="11"
+                                                    BorderBrush="{Binding IsActive, Converter={StaticResource BoolToActiveBorderBrush}}"
+                                                    BorderThickness="1.5"
+                                                    Padding="2"
+                                                    Margin="0,0,0,4"
+                                                    HorizontalAlignment="Center">
+                                                <Ellipse Fill="{Binding ColorHex, Converter={StaticResource StringToBrush}}"
+                                                         Stroke="#3A3A44"
+                                                         StrokeThickness="0.8" />
+                                            </Border>
+                                            <TextBlock Text="{Binding SlotCode}"
+                                                       FontSize="9.5"
+                                                       FontWeight="SemiBold"
+                                                       Foreground="#FFFFFF"
+                                                       HorizontalAlignment="Center" />
+                                            <TextBlock Text="{Binding Material}"
+                                                       FontSize="8.5"
+                                                       Foreground="#8E8E98"
+                                                       HorizontalAlignment="Center" />
+                                            <TextBlock Text="{Binding IsActive, Converter={StaticResource BoolToActiveText}}"
+                                                       Foreground="{Binding IsActive, Converter={StaticResource BoolToActiveForeground}}"
+                                                       FontSize="7.5"
+                                                       FontWeight="SemiBold"
+                                                       HorizontalAlignment="Center"
+                                                       Margin="0,2,0,0" />
+                                        </StackPanel>
+                                    </Border>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                    </StackPanel>
+
+                    <!-- SENSORS & TEMPERATURES -->
+                    <TextBlock Text="TEMPERATURE &amp; RAFFREDDAMENTO"
+                               FontSize="8.5"
+                               FontWeight="SemiBold"
+                               Foreground="#71717A"
+                               Margin="1,0,0,6" />
+
+                    <Grid Margin="0,0,0,10">
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="Auto" />
+                            <RowDefinition Height="6" />
+                            <RowDefinition Height="Auto" />
+                        </Grid.RowDefinitions>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="6" />
+                            <ColumnDefinition Width="*" />
+                        </Grid.ColumnDefinitions>
+
+                        <!-- Nozzle Tile -->
+                        <Border Grid.Row="0" Grid.Column="0" Style="{StaticResource TileBorderStyle}">
+                            <StackPanel>
+                                <Grid>
+                                    <TextBlock Text="UGELLO" FontSize="8" FontWeight="SemiBold" Foreground="#8E8E98" />
+                                    <TextBlock Text="{Binding TargetNozzleDisplay}" FontSize="8.5" Foreground="#6E6E78" HorizontalAlignment="Right" />
+                                </Grid>
+                                <TextBlock Text="{Binding NozzleTempDisplay}"
+                                           FontSize="16"
+                                           FontWeight="Bold"
+                                           Foreground="#FFFFFF"
+                                           Margin="0,2,0,5" />
+                                <ProgressBar Style="{StaticResource SlimProgressBarStyle}"
+                                             Height="3"
+                                             Value="{Binding Telemetry.NozzleTemperature}"
+                                             Minimum="0"
+                                             Maximum="300"
+                                             Background="#232328"
+                                             Foreground="#D4D4D8" />
+                            </StackPanel>
+                        </Border>
+
+                        <!-- Bed Tile -->
+                        <Border Grid.Row="0" Grid.Column="2" Style="{StaticResource TileBorderStyle}">
+                            <StackPanel>
+                                <Grid>
+                                    <TextBlock Text="PIATTO" FontSize="8" FontWeight="SemiBold" Foreground="#8E8E98" />
+                                    <TextBlock Text="{Binding TargetBedDisplay}" FontSize="8.5" Foreground="#6E6E78" HorizontalAlignment="Right" />
+                                </Grid>
+                                <TextBlock Text="{Binding BedTempDisplay}"
+                                           FontSize="16"
+                                           FontWeight="Bold"
+                                           Foreground="#FFFFFF"
+                                           Margin="0,2,0,5" />
+                                <ProgressBar Style="{StaticResource SlimProgressBarStyle}"
+                                             Height="3"
+                                             Value="{Binding Telemetry.BedTemperature}"
+                                             Minimum="0"
+                                             Maximum="110"
+                                             Background="#232328"
+                                             Foreground="#D4D4D8" />
+                            </StackPanel>
+                        </Border>
+
+                        <!-- Secondary Sensor (MCU / Chamber) -->
+                        <Border Grid.Row="2" Grid.Column="0" Style="{StaticResource TileBorderStyle}">
+                            <StackPanel>
+                                <TextBlock Text="{Binding SecondarySensorTitle}" FontSize="8" FontWeight="SemiBold" Foreground="#8E8E98" />
+                                <TextBlock Text="{Binding SecondarySensorValue}"
+                                           FontSize="15.5"
+                                           FontWeight="Bold"
+                                           Foreground="#FFFFFF"
+                                           Margin="0,2,0,1" />
+                                <TextBlock Text="{Binding SecondarySensorSubtext}" FontSize="8.5" Foreground="#5E5E68" />
+                            </StackPanel>
+                        </Border>
+
+                        <!-- Cooling Fan -->
+                        <Border Grid.Row="2" Grid.Column="2" Style="{StaticResource TileBorderStyle}">
+                            <StackPanel>
+                                <TextBlock Text="VENTOLA" FontSize="8" FontWeight="SemiBold" Foreground="#8E8E98" />
+                                <TextBlock Text="{Binding FanDisplay}"
+                                           FontSize="15.5"
+                                           FontWeight="Bold"
+                                           Foreground="#FFFFFF"
+                                           Margin="0,2,0,1" />
+                                <TextBlock Text="{Binding FanSubtext}" FontSize="8.5" Foreground="#5E5E68" TextTrimming="CharacterEllipsis" />
+                            </StackPanel>
+                        </Border>
+                    </Grid>
+
+                    <!-- FOOTER -->
+                    <Border BorderBrush="#1E1E23" BorderThickness="0,1,0,0" Padding="0,8,0,0">
+                        <Grid>
+                            <StackPanel Orientation="Horizontal" VerticalAlignment="Center" ToolTip="{Binding LastUpdatedTooltip}">
+                                <Ellipse Width="5" Height="5" Margin="0,0,6,0" VerticalAlignment="Center">
+                                    <Ellipse.Style>
+                                        <Style TargetType="Ellipse">
+                                            <Setter Property="Fill" Value="#5E5E68" />
+                                            <Style.Triggers>
+                                                <DataTrigger Binding="{Binding IsPollPulse}" Value="True">
+                                                    <Setter Property="Fill" Value="#10B981" />
+                                                </DataTrigger>
+                                            </Style.Triggers>
+                                        </Style>
+                                    </Ellipse.Style>
+                                </Ellipse>
+                                <TextBlock Text="{Binding FooterStatusDisplay}"
+                                           FontSize="9.5"
+                                           Foreground="#6E6E78"
+                                           VerticalAlignment="Center" />
+                            </StackPanel>
+
+                            <Button Style="{StaticResource GhostButtonStyle}"
+                                    Command="{Binding ReconnectCommand}"
+                                    HorizontalAlignment="Right"
+                                    Padding="8,3"
+                                    FontSize="10">
+                                <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                                    <Path Width="10" Height="10" Stretch="Uniform"
+                                          Stroke="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}"
+                                          StrokeThickness="1.7"
+                                          StrokeStartLineCap="Round"
+                                          StrokeEndLineCap="Round"
+                                          Margin="0,0,5,0"
+                                          Data="M21,12 A9,9 0 1,1 18.3,5.6 L21,8 M21,3 L21,8 L16,8" />
+                                    <TextBlock Text="Aggiorna" />
+                                </StackPanel>
+                            </Button>
+                        </Grid>
+                    </Border>
+                </StackPanel>
 
                 <!-- TAB 2: SETTINGS PANEL -->
-                <Grid Grid.Row="1" Visibility="{Binding IsSettingsOpen, Converter={StaticResource BoolToVis}}">
-                    <StackPanel Margin="12,10" VerticalAlignment="Top">
-                        <TextBlock Text="Impostazioni Creality SparkX i7" FontWeight="SemiBold" FontSize="12.5" Foreground="#FFFFFF" Margin="0,0,0,10" />
+                <StackPanel Grid.Row="1"
+                            Margin="14,12"
+                            Visibility="{Binding IsSettingsOpen, Converter={StaticResource BoolToVis}}">
+                    <TextBlock Text="Impostazioni connessione"
+                               FontWeight="SemiBold"
+                               FontSize="12.5"
+                               Foreground="#FFFFFF"
+                               Margin="0,0,0,10" />
 
-                        <!-- IP / HOST -->
-                        <TextBlock Text="Indirizzo IP o Hostname Stampante:" FontSize="10" FontWeight="Medium" Foreground="#9CA3AF" Margin="0,0,0,3" />
-                        <TextBox Text="{Binding SettingsHost, UpdateSourceTrigger=PropertyChanged}"
-                                 Background="Transparent" Foreground="#FFFFFF" BorderBrush="#24262B" BorderThickness="1"
-                                 Padding="7,5" FontSize="11" Margin="0,0,0,8" />
+                    <TextBlock Text="Indirizzo IP o hostname" FontSize="9.5" FontWeight="Medium" Foreground="#8E8E98" Margin="0,0,0,3" />
+                    <TextBox Style="{StaticResource DarkTextBoxStyle}"
+                             Text="{Binding SettingsHost, UpdateSourceTrigger=PropertyChanged}"
+                             Margin="0,0,0,8" />
 
-                        <!-- PORT -->
-                        <TextBlock Text="Porta Moonraker (predefinita: 7125):" FontSize="10" FontWeight="Medium" Foreground="#9CA3AF" Margin="0,0,0,3" />
-                        <TextBox Text="{Binding SettingsPort, UpdateSourceTrigger=PropertyChanged}"
-                                 Background="Transparent" Foreground="#FFFFFF" BorderBrush="#24262B" BorderThickness="1"
-                                 Padding="7,5" FontSize="11" Margin="0,0,0,8" />
+                    <Grid Margin="0,0,0,10">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="8" />
+                            <ColumnDefinition Width="*" />
+                        </Grid.ColumnDefinitions>
 
-                        <!-- REFRESH INTERVAL -->
-                        <TextBlock Text="Intervallo di aggiornamento (secondi):" FontSize="10" FontWeight="Medium" Foreground="#9CA3AF" Margin="0,0,0,3" />
-                        <TextBox Text="{Binding SettingsRefreshInterval, UpdateSourceTrigger=PropertyChanged}"
-                                 Background="Transparent" Foreground="#FFFFFF" BorderBrush="#24262B" BorderThickness="1"
-                                 Padding="7,5" FontSize="11" Margin="0,0,0,10" />
-
-                        <!-- CHECKBOXES -->
-                        <CheckBox IsChecked="{Binding SettingsAutoConnect}" Content="Connetti automaticamente all'avvio"
-                                  Foreground="#D1D5DB" FontSize="10.5" Margin="0,0,0,6" />
-
-                        <CheckBox IsChecked="{Binding SettingsStartWithWindows}" Content="Avvia con Windows nella barra delle applicazioni"
-                                  Foreground="#D1D5DB" FontSize="10.5" Margin="0,0,0,6" />
-
-                        <CheckBox IsChecked="{Binding SettingsDemoMode}" Content="Abilita Modalità Simulazione / Demo (Offline)"
-                                  Foreground="#FBBF24" FontSize="10.5" Margin="0,0,0,12" />
-
-                        <!-- BUTTONS -->
-                        <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
-                            <Button Style="{StaticResource RoundButtonStyle}" Command="{Binding CancelSettingsCommand}"
-                                    Content="Annulla" Margin="0,0,6,0" Padding="10,5" FontSize="10.5" />
-                            <Button Style="{StaticResource AccentButtonStyle}" Command="{Binding SaveSettingsCommand}"
-                                    Content="Salva e Applica" Padding="12,5" FontSize="10.5" />
+                        <StackPanel Grid.Column="0">
+                            <TextBlock Text="Porta Moonraker" FontSize="9.5" FontWeight="Medium" Foreground="#8E8E98" Margin="0,0,0,3" />
+                            <TextBox Style="{StaticResource DarkTextBoxStyle}"
+                                     Text="{Binding SettingsPort, UpdateSourceTrigger=PropertyChanged}" />
                         </StackPanel>
+
+                        <StackPanel Grid.Column="2">
+                            <TextBlock Text="Aggiornamento (s)" FontSize="9.5" FontWeight="Medium" Foreground="#8E8E98" Margin="0,0,0,3" />
+                            <TextBox Style="{StaticResource DarkTextBoxStyle}"
+                                     Text="{Binding SettingsRefreshInterval, UpdateSourceTrigger=PropertyChanged}" />
+                        </StackPanel>
+                    </Grid>
+
+                    <CheckBox IsChecked="{Binding SettingsAutoConnect}"
+                              Content="Connetti automaticamente all'avvio"
+                              Foreground="#D4D4D8" FontSize="10.5" Margin="0,0,0,6" />
+                    <CheckBox IsChecked="{Binding SettingsStartWithWindows}"
+                              Content="Avvia con Windows"
+                              Foreground="#D4D4D8" FontSize="10.5" Margin="0,0,0,6" />
+                    <CheckBox IsChecked="{Binding SettingsDemoMode}"
+                              Content="Modalità demo (dati simulati)"
+                              Foreground="#8E8E98" FontSize="10.5" Margin="0,0,0,14" />
+
+                    <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
+                        <Button Style="{StaticResource GhostButtonStyle}"
+                                Command="{Binding CancelSettingsCommand}"
+                                Content="Annulla"
+                                FontSize="11"
+                                Padding="12,5"
+                                Margin="0,0,6,0" />
+                        <Button Style="{StaticResource AccentButtonStyle}"
+                                Command="{Binding SaveSettingsCommand}"
+                                Content="Salva"
+                                FontSize="11"
+                                Padding="14,5" />
                     </StackPanel>
-                </Grid>
+                </StackPanel>
             </Grid>
         </Border>
     </Grid>

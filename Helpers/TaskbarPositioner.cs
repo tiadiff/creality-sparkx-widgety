@@ -1,17 +1,23 @@
 using System.Windows;
-using System.Windows.Media;
 
 namespace CrealitySparkXWidget.Helpers;
 
 public static class TaskbarPositioner
 {
+    // Shadow padding inside WidgetWindow.xaml (<Grid Margin="10,10,10,8">)
+    private const double ShadowLeft = 10.0;
+    private const double ShadowRight = 10.0;
+    private const double ShadowTop = 10.0;
+    private const double ShadowBottom = 8.0;
+
+    // Visual gap between the visible card border and taskbar / screen edges (matches Windows 11 flyouts)
+    private const double VisualGap = 8.0;
+
     public static void PositionAboveTaskbar(Window window)
     {
-        // 1. Get mouse position in physical screen coordinates
         var cursorPoint = System.Windows.Forms.Cursor.Position;
         var screen = System.Windows.Forms.Screen.FromPoint(cursorPoint);
 
-        // 2. Obtain DPI scale factors for the window/screen
         double dpiScaleX = 1.0;
         double dpiScaleY = 1.0;
 
@@ -23,19 +29,15 @@ public static class TaskbarPositioner
         }
         else
         {
-            // Fallback from system
             using var graphics = System.Drawing.Graphics.FromHwnd(IntPtr.Zero);
             dpiScaleX = graphics.DpiX / 96.0;
             dpiScaleY = graphics.DpiY / 96.0;
         }
 
-        // Convert physical bounds to WPF DIPs
         double workAreaLeft = screen.WorkingArea.Left / dpiScaleX;
         double workAreaTop = screen.WorkingArea.Top / dpiScaleY;
-        double workAreaWidth = screen.WorkingArea.Width / dpiScaleX;
-        double workAreaHeight = screen.WorkingArea.Height / dpiScaleY;
-        double workAreaRight = workAreaLeft + workAreaWidth;
-        double workAreaBottom = workAreaTop + workAreaHeight;
+        double workAreaRight = workAreaLeft + (screen.WorkingArea.Width / dpiScaleX);
+        double workAreaBottom = workAreaTop + (screen.WorkingArea.Height / dpiScaleY);
 
         double cursorX = cursorPoint.X / dpiScaleX;
         double cursorY = cursorPoint.Y / dpiScaleY;
@@ -46,14 +48,9 @@ public static class TaskbarPositioner
         }
 
         double windowWidth = window.ActualWidth > 0 ? window.ActualWidth : (window.DesiredSize.Width > 0 ? window.DesiredSize.Width : window.Width);
-        double windowHeight = window.ActualHeight > 0 ? window.ActualHeight : (window.DesiredSize.Height > 0 ? window.DesiredSize.Height : 520);
-        if (windowHeight <= 0) windowHeight = 520;
+        double windowHeight = window.ActualHeight > 0 ? window.ActualHeight : (window.DesiredSize.Height > 0 ? window.DesiredSize.Height : 460);
+        if (windowHeight <= 0) windowHeight = 460;
 
-        const double margin = 12.0;
-
-        // Determine taskbar edge
-        // Taskbar is at the bottom if screen.Bounds.Bottom != screen.WorkingArea.Bottom
-        bool taskbarAtBottom = screen.Bounds.Bottom != screen.WorkingArea.Bottom;
         bool taskbarAtTop = screen.Bounds.Top != screen.WorkingArea.Top;
         bool taskbarAtLeft = screen.Bounds.Left != screen.WorkingArea.Left;
         bool taskbarAtRight = screen.Bounds.Right != screen.WorkingArea.Right;
@@ -63,39 +60,32 @@ public static class TaskbarPositioner
 
         if (taskbarAtTop)
         {
-            targetTop = workAreaTop + margin;
+            targetTop = workAreaTop + VisualGap - ShadowTop;
             targetLeft = cursorX - (windowWidth / 2.0);
         }
         else if (taskbarAtLeft)
         {
-            targetLeft = workAreaLeft + margin;
+            targetLeft = workAreaLeft + VisualGap - ShadowLeft;
             targetTop = cursorY - (windowHeight / 2.0);
         }
         else if (taskbarAtRight)
         {
-            targetLeft = workAreaRight - windowWidth - margin;
+            targetLeft = workAreaRight - windowWidth - VisualGap + ShadowRight;
             targetTop = cursorY - (windowHeight / 2.0);
         }
         else
         {
-            // Default: Bottom taskbar (Windows standard)
-            targetTop = workAreaBottom - windowHeight - margin;
+            // Standard bottom taskbar: snap visible card bottom edge neatly above taskbar
+            targetTop = workAreaBottom - windowHeight - VisualGap + ShadowBottom;
             targetLeft = cursorX - (windowWidth / 2.0);
         }
 
-        // Clamp to work area with margins
-        if (targetLeft + windowWidth > workAreaRight - margin)
-            targetLeft = workAreaRight - windowWidth - margin;
-        if (targetLeft < workAreaLeft + margin)
-            targetLeft = workAreaLeft + margin;
+        double minLeft = workAreaLeft + VisualGap - ShadowLeft;
+        double maxLeft = workAreaRight - windowWidth - VisualGap + ShadowRight;
+        double minTop = workAreaTop + VisualGap - ShadowTop;
+        double maxTop = workAreaBottom - windowHeight - VisualGap + ShadowBottom;
 
-        if (targetTop + windowHeight > workAreaBottom - margin)
-            targetTop = workAreaBottom - windowHeight - margin;
-        if (targetTop < workAreaTop + margin)
-            targetTop = workAreaTop + margin;
-
-        window.Left = targetLeft;
-        window.Top = targetTop;
+        window.Left = Math.Clamp(targetLeft, minLeft, Math.Max(minLeft, maxLeft));
+        window.Top = Math.Clamp(targetTop, minTop, Math.Max(minTop, maxTop));
     }
 }
-

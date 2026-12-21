@@ -8,21 +8,21 @@ namespace CrealitySparkXWidget.Views;
 public partial class WidgetWindow : Window
 {
     private bool _isExplicitClosing = false;
+    private bool _isManuallyMoved = false;
 
     public WidgetWindow(WidgetViewModel viewModel)
     {
         InitializeComponent();
         DataContext = viewModel;
 
-        // Allow dragging from header
         MouseDown += WidgetWindow_MouseDown;
+        SizeChanged += WidgetWindow_SizeChanged;
     }
 
     private void WidgetWindow_MouseDown(object sender, MouseButtonEventArgs e)
     {
         if (e.ChangedButton == MouseButton.Left && e.ButtonState == MouseButtonState.Pressed)
         {
-            // Only drag if not clicking buttons or textboxes
             if (e.OriginalSource is not System.Windows.Controls.Button &&
                 e.OriginalSource is not System.Windows.Controls.TextBox &&
                 e.OriginalSource is not System.Windows.Controls.ComboBox &&
@@ -31,9 +31,18 @@ public partial class WidgetWindow : Window
                 try
                 {
                     DragMove();
+                    _isManuallyMoved = true;
                 }
                 catch { }
             }
+        }
+    }
+
+    private void WidgetWindow_SizeChanged(object sender, SizeChangedEventArgs e)
+    {
+        if (IsVisible && !_isManuallyMoved && e.HeightChanged)
+        {
+            TaskbarPositioner.PositionAboveTaskbar(this);
         }
     }
 
@@ -45,16 +54,18 @@ public partial class WidgetWindow : Window
             return;
         }
 
-        // Reposition right above the taskbar at current cursor / tray position
+        _isManuallyMoved = false;
         UpdateLayout();
         TaskbarPositioner.PositionAboveTaskbar(this);
 
         Opacity = 0;
         Show();
+        UpdateLayout();
+        TaskbarPositioner.PositionAboveTaskbar(this);
         Activate();
         Focus();
 
-        var anim = new System.Windows.Media.Animation.DoubleAnimation(0.0, 1.0, TimeSpan.FromMilliseconds(160))
+        var anim = new System.Windows.Media.Animation.DoubleAnimation(0.0, 1.0, TimeSpan.FromMilliseconds(140))
         {
             EasingFunction = new System.Windows.Media.Animation.QuadraticEase { EasingMode = System.Windows.Media.Animation.EasingMode.EaseOut }
         };
@@ -63,7 +74,6 @@ public partial class WidgetWindow : Window
 
     private void Window_Deactivated(object? sender, EventArgs e)
     {
-        // User requested: "appena il focus esce, la finestra viene automaticamente nascosta"
         if (!_isExplicitClosing && IsVisible)
         {
             Hide();
@@ -91,4 +101,3 @@ public partial class WidgetWindow : Window
         Close();
     }
 }
-

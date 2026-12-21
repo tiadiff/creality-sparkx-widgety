@@ -300,15 +300,15 @@ public class PrinterTelemetry : INotifyPropertyChanged
     }
 
     public string SecondarySensorTitle =>
-        (ChamberTemperature.HasValue && ChamberTemperature.Value > 0) ? "🏠 Camera" :
-        (McuTemperature.HasValue && McuTemperature.Value > 0) ? "💻 MCU" : "🏠 Camera";
+        (ChamberTemperature.HasValue && ChamberTemperature.Value > 0) ? "CAMERA" :
+        (McuTemperature.HasValue && McuTemperature.Value > 0) ? "MCU" : "CAMERA";
 
     public string SecondarySensorValue =>
         (ChamberTemperature.HasValue && ChamberTemperature.Value > 0) ? $"{ChamberTemperature.Value:F1} °C" :
         (McuTemperature.HasValue && McuTemperature.Value > 0) ? $"{McuTemperature.Value:F1} °C" : "-- °C";
 
     public string SecondarySensorSubtext =>
-        (ChamberTemperature.HasValue && ChamberTemperature.Value > 0) ? "Temperatura box" :
+        (ChamberTemperature.HasValue && ChamberTemperature.Value > 0) ? "Box stampa" :
         (McuTemperature.HasValue && McuTemperature.Value > 0) ? "Scheda madre" : "Non rilevato";
 
     public PrinterTelemetry Clone()
