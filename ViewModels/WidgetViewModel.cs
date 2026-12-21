@@ -195,7 +195,7 @@ public class WidgetViewModel : BaseViewModel
 
             var elapsed = Telemetry.TimeElapsed;
             var remaining = Telemetry.TimeRemaining;
-            return $"{elapsed.Hours:D2}h {elapsed.Minutes:D2}m / ~{remaining.Hours:D2}h {remaining.Minutes:D2}m";
+            return $"{(int)elapsed.TotalHours:D2}h {elapsed.Minutes:D2}m / ~{(int)remaining.TotalHours:D2}h {remaining.Minutes:D2}m";
         }
     }
 
@@ -232,7 +232,7 @@ public class WidgetViewModel : BaseViewModel
             {
                 return $"Creality SparkX i7 - {DetailedActivityIcon} {DetailedActivityTitle} ({ProgressInt}%)\n" +
                        $"Ugello: {Telemetry.NozzleTemperature:F0}°C / {Telemetry.TargetNozzleTemperature:F0}°C | Piatto: {Telemetry.BedTemperature:F0}°C\n" +
-                       $"Rimanente: {Telemetry.TimeRemaining.Hours:D2}h {Telemetry.TimeRemaining.Minutes:D2}m";
+                       $"Rimanente: {(int)Telemetry.TimeRemaining.TotalHours:D2}h {Telemetry.TimeRemaining.Minutes:D2}m";
             }
 
             return $"Creality SparkX i7 - {DetailedActivityIcon} {DetailedActivityTitle}\n" +

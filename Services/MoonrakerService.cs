@@ -23,6 +23,7 @@ public class MoonrakerService : IPrinterService
     private double _cachedLayerHeight = 0.2;
     private int _cachedTotalLayers = 0;
     private double _cachedWipeTowerPosY = 0.0;
+    private long _cachedEstimatedTotalSeconds = 0;
 
     public event Action<PrinterTelemetry>? TelemetryUpdated;
     public event Action<string>? StatusChanged;
@@ -403,6 +404,7 @@ public class MoonrakerService : IPrinterService
                     if (!string.IsNullOrEmpty(file) && file != _cachedFilename)
                     {
                         _cachedFilename = file;
+                        _cachedEstimatedTotalSeconds = ParseTimeFromFilename(file);
                         _ = FetchFileMetadataAsync(baseUrl, file, token);
                     }
                 }
@@ -447,11 +449,19 @@ public class MoonrakerService : IPrinterService
                     stateStr = stateProp.GetString()?.ToLowerInvariant() ?? "idle";
                 }
 
-                // Calculate remaining time
-                if (_telemetry.ProgressPercentage > 0 && _telemetry.TimeElapsedSeconds > 0)
+                // Calculate remaining time (prefer slicer estimated total time for stable ETA)
+                if (_cachedEstimatedTotalSeconds > 0 && _telemetry.TimeElapsedSeconds < _cachedEstimatedTotalSeconds)
+                {
+                    _telemetry.TimeRemainingSeconds = Math.Max(0, _cachedEstimatedTotalSeconds - _telemetry.TimeElapsedSeconds);
+                }
+                else if (_telemetry.ProgressPercentage > 0 && _telemetry.TimeElapsedSeconds > 0)
                 {
                     var totalSec = _telemetry.TimeElapsedSeconds / (_telemetry.ProgressPercentage / 100.0);
                     _telemetry.TimeRemainingSeconds = Math.Max(0, (long)(totalSec - _telemetry.TimeElapsedSeconds));
+                }
+                else
+                {
+                    _telemetry.TimeRemainingSeconds = 0;
                 }
             }
 
@@ -847,10 +857,85 @@ public class MoonrakerService : IPrinterService
 
                     if (resEl.TryGetProperty("wipe_tower_posy", out var wtpProp))
                         _cachedWipeTowerPosY = wtpProp.GetDouble();
+
+                    if (resEl.TryGetProperty("estimated_time", out var etProp) && etProp.ValueKind == JsonValueKind.Number && etProp.GetDouble() > 0)
+                    {
+                        _cachedEstimatedTotalSeconds = (long)Math.Round(etProp.GetDouble());
+                    }
+                    else
+                    {
+                        long fileSize = resEl.TryGetProperty("size", out var szProp) && szProp.ValueKind == JsonValueKind.Number
+                            ? szProp.GetInt64()
+                            : 0;
+                        long gcodeEst = await FetchGcodeEstimatedTimeAsync(baseUrl, filename, fileSize, token);
+                        if (gcodeEst > 0)
+                            _cachedEstimatedTotalSeconds = gcodeEst;
+                    }
                 }
             }
         }
         catch { }
+    }
+
+    private async Task<long> FetchGcodeEstimatedTimeAsync(string baseUrl, string filename, long fileSize, CancellationToken token)
+    {
+        try
+        {
+            if (fileSize <= 0)
+                return 0;
+
+            long startByte = Math.Max(0, fileSize - 163840);
+            var url = $"{baseUrl}/server/files/gcodes/{Uri.EscapeDataString(filename)}";
+            using var req = new HttpRequestMessage(HttpMethod.Get, url);
+            req.Headers.Range = new System.Net.Http.Headers.RangeHeaderValue(startByte, fileSize);
+            using var resp = await _httpClient.SendAsync(req, token);
+            if (!resp.IsSuccessStatusCode)
+                return 0;
+
+            var tail = await resp.Content.ReadAsStringAsync(token);
+            foreach (var rawLine in tail.Split('\n'))
+            {
+                var line = rawLine.Trim();
+                if (!line.StartsWith(";"))
+                    continue;
+                if (line.Contains("estimated printing time", StringComparison.OrdinalIgnoreCase) && line.Contains('='))
+                {
+                    var val = line.Split('=', 2)[1].Trim();
+                    long parsed = ParseDurationString(val);
+                    if (parsed > 0)
+                        return parsed;
+                }
+            }
+        }
+        catch { }
+        return 0;
+    }
+
+    private static long ParseTimeFromFilename(string filename)
+    {
+        var match = System.Text.RegularExpressions.Regex.Match(
+            filename,
+            @"_((?:\d+d)?\s*(?:\d+h)?\s*(?:\d+m)?\s*(?:\d+s)?)\.gcode$",
+            System.Text.RegularExpressions.RegexOptions.IgnoreCase);
+        return match.Success ? ParseDurationString(match.Groups[1].Value) : 0;
+    }
+
+    private static long ParseDurationString(string text)
+    {
+        if (string.IsNullOrWhiteSpace(text))
+            return 0;
+
+        long total = 0;
+        var d = System.Text.RegularExpressions.Regex.Match(text, @"(\d+)\s*d", System.Text.RegularExpressions.RegexOptions.IgnoreCase);
+        var h = System.Text.RegularExpressions.Regex.Match(text, @"(\d+)\s*h", System.Text.RegularExpressions.RegexOptions.IgnoreCase);
+        var m = System.Text.RegularExpressions.Regex.Match(text, @"(\d+)\s*m", System.Text.RegularExpressions.RegexOptions.IgnoreCase);
+        var s = System.Text.RegularExpressions.Regex.Match(text, @"(\d+)\s*s", System.Text.RegularExpressions.RegexOptions.IgnoreCase);
+
+        if (d.Success) total += long.Parse(d.Groups[1].Value) * 86400;
+        if (h.Success) total += long.Parse(h.Groups[1].Value) * 3600;
+        if (m.Success) total += long.Parse(m.Groups[1].Value) * 60;
+        if (s.Success) total += long.Parse(s.Groups[1].Value);
+        return total;
     }
 
     private static async Task<string?> DiscoverPrinterIpAsync(int port, string currentHost, CancellationToken token)
