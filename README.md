@@ -13,6 +13,12 @@ Modern high-speed additive manufacturing machines, such as the **Creality SparkX
 
 The **Creality SparkX Widget** solves this problem by providing an ultra-lightweight, hardware-accelerated Windows Presentation Foundation (WPF) System Tray flyout. It implements a non-interfering, read-only telemetry engine that polls Moonraker endpoints, normalizes hardware states, and evaluates a heuristic classification state machine to reconstruct detailed real-time printing phases (e.g., thermal stabilization, nozzle purging, prime tower compensation, extrusion modes, and multi-material CFS swaps).
 
+### What's New in v1.1.0
+- **Dynamic Multi-Subnet Auto-Discovery:** Automatically scans the configured subnet, the known `192.168.78.0/24` subnet, and the local IPv4 subnet on port `7125` when the printer IP changes, persisting the discovered host back into `settings.json`.
+- **Slicer-Grounded ETA Calculation:** Resolves estimated print duration from Moonraker metadata (`estimated_time`), G-code footer (`; estimated printing time`), or filename duration suffix, with `TotalHours` formatting for prints >= 24 hours.
+- **Monochrome Dark Flyout Redesign:** Neutral dark grayscale palette (`#0D0D0F` / `#141417`) with a single emerald accent (`#10B981`), crisp vector `Path` icons, labeled time and sensor tiles, consistent decimal formatting, and `T1A`-`T1D` CFS cards with active-spool ring indicators.
+- **Precision Taskbar Docking:** Compensates for transparent drop-shadow padding so the visible card snaps cleanly 8px above the Windows taskbar and re-anchors automatically when window height changes.
+
 ### Core Engineering Principles
 - **Zero Interference (100% Read-Only):** The widget issues solely non-mutating HTTP `GET` queries. It contains zero print control endpoints (`pause`, `resume`, `cancel`, or arbitrary G-code execution), guaranteeing absolute safety and preventing any interference with ongoing print jobs.
 - **Micro-Footprint System Integration:** Runs silently in the Windows notification area with single-instance kernel Mutex protection, automatic taskbar edge docking with multi-monitor DPI scaling, and instantaneous blur auto-hide.
@@ -386,7 +392,7 @@ bin\Release\net8.0-windows\
 To produce a portable standalone archive for deployment:
 
 ```powershell
-Compress-Archive -Path "bin\Release\net8.0-windows\*" -DestinationPath "bin\Release\v1.0.0.zip" -Force
+Compress-Archive -Path "bin\Release\net8.0-windows\*" -DestinationPath "bin\Release\v1.1.0.zip" -Force
 ```
 
 ---
